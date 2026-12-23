@@ -2,7 +2,7 @@
 
 The story `S0` (see `plan-story`) creates all of this. `devops` owns `compose.yaml`. `svelte-dev` owns the scripts in `package.json`.
 
-1. `compose.yaml` in the repo root starts a Postgres of the same major version as production. Nothing else runs in Docker.
+1. `compose.yaml` in the repo root starts one Postgres of the same major version as production. All worktrees share it. Nothing else runs in Docker.
 
    ```yaml
    services:
@@ -14,18 +14,21 @@ The story `S0` (see `plan-story`) creates all of this. `devops` owns `compose.ya
    ```
 
 2. `.env.example` lists every variable with a fake value. `.env` is not in git. The test values point to `localhost`.
+   - Each story has its own worktree (`git-conventions.md`). `worktree.sh new` copies each `.env` of the root into the worktree, sets the database name to `app_<short_name>`, and sets `PORT` to a free port. Two stories never use the same database or port.
+   - The root `.env` holds the shared test keys (Stripe test mode, Mailgun sandbox). Change a key in the root and in the open worktrees.
 3. These scripts exist in the root `package.json`:
 
    | Script | Does |
    |---|---|
-   | `pnpm dev` | starts the web app (not in the foreground of an agent: use `run_in_background`) |
-   | `pnpm db:up` | `docker compose up -d --wait db` |
+   | `pnpm dev` | starts the web app on `PORT` from `.env` (default 5173). Not in the foreground of an agent: use `run_in_background` |
+   | `pnpm db:up` | `docker compose up -d --wait db`, then creates the database that `DATABASE_URL` names if it does not exist |
+   | `pnpm db:drop` | drops the database that `DATABASE_URL` names (refuses a name without the `app_` prefix) |
    | `pnpm db:migrate` | runs the migrations (`database/migrations.md`) |
    | `pnpm seed` | writes the seed data (rule 4) |
    | `pnpm check`, `pnpm lint`, `pnpm build` | types, lint, build |
    | `pnpm test:integration`, `pnpm test:e2e` | tests (`run-tests`) |
 
-4. Seed data lives in `apps/web/seed/` (it calls the database and Stripe, so it is not core code). The script stops when `NODE_ENV` is `production`. It has:
+4. Seed data lives in `apps/web/seed/` (it calls the database and Stripe, so it is not core code). The script runs only when `NODE_ENV` is `development` or `test`. Staging is public: it never gets seed users. It has:
    - one user for each role and each plan, with a known test password;
    - Stripe test-mode products and prices, created by an idempotent script that reads `plans.ts`;
    - the rows that the design documents show as example data.

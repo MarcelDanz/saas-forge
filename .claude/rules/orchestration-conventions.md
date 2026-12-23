@@ -14,14 +14,14 @@
 
 ## Flow
 
-A feature is one branch and one PR. A task is one item in `saga/`.
+A feature is one story. A story is one branch in one worktree and one PR (`S0-scaffold` runs on `main` with no PR). A task is one item in `saga/`.
 
 ```
-Feature
-  Task (repeat)
+Story (own worktree, up to three attempts)
+  Task (repeat; tasks run in parallel when their files do not overlap)
     owner: do the task
     reviewer: review the task
-Feature done
+Story done
   reviewer: review the whole PR
   tester: run E2E and the app, check the acceptance criteria
   ux-reviewer: judge the look of the running app (only with UI tasks)
@@ -29,7 +29,8 @@ Feature done
 
 - The steps inside a domain belong to the owner agent or to a domain skill. This file does not list them.
 - Run `tester` only at the end of a feature. It is expensive.
-- Run independent tasks in parallel only if their `files` do not overlap.
+- Run tasks of one story in parallel in the same worktree only if their `files` do not overlap and `Depends on` allows it.
+- Run stories in parallel in their own worktrees.
 
 ## Completion contract
 
@@ -39,9 +40,12 @@ Feature done
 
 ## Fix loop
 
-- One attempt has up to three fix loops.
-- If the bug stays, reset the branch to the commit before the task. Start a new attempt with new agents with a clean context. Drop all faulty work.
-- If the second attempt also fails, stop. Ask the user. The task is not defined well enough.
+- A fix loop is one pass: a check finds a problem, a new owner fixes it, and the same check runs again.
+- One problem gets up to three fix loops. This holds for every check: task review, review of the whole feature, `tester`, and `ux-reviewer`.
+- If the problem stays after the third loop, the attempt fails. Drop the whole story, even if only task 1 is wrong: the main session drops the branch (`worktree.sh retry <short-name>`) and starts a new attempt with a new branch `<type>/<short-name>-a2` (then `-a3`) from `main`. The worktree stays. All tasks start again. The new agents get a clean context and no note of the failed attempt.
+- A story has three attempts. If the third attempt also fails, stop. Ask the user. The story is not defined well enough.
+- `S0-scaffold` has no branch: a failed attempt resets `main` to the commit before `S0`. Do not push `main` before `S0` is done.
+- A merge conflict that an owner cannot resolve in three loops is not a failed attempt. Block the task and ask the user for help.
 
 ## Blocked work
 

@@ -22,7 +22,8 @@ Use this skill to write the architecture notes and the task list for one user st
 # S3: <story title>
 
 Source: lore/<document>.md
-Branch: feat/<short-name>
+Branch: feat/<short-name>   (for S0: main)
+Closed: no
 
 ## Architecture notes
 <Routes, schemas, types, and interfaces. Define the shapes before the code.>
@@ -59,7 +60,8 @@ Branch: feat/<short-name>
 | `rust-dev` (database schema) | `rust-reviewer`, then `database-reviewer` |
 | `devops` | `security-reviewer` |
 | `ux-designer` | `product-owner` (the `design-diff` and `sloplint` gates check the documents. `ux-reviewer` judges only the running app, at the end.) |
-| `copywriter`, `product-owner`, `tech-lead` | `product-owner` (the user approves the documents of `tech-lead` and `product-owner`) |
+| `copywriter` | `product-owner` |
+| `product-owner`, `tech-lead` | `user` (the user approves their documents. Write `Reviewer: user`.) |
 
 A UI task also passes the `design-diff` gate (see `.claude/conventions/design/design-diff.md`). The owner runs it and reports the result.
 
@@ -69,12 +71,15 @@ A UI task also passes the `design-diff` gate (see `.claude/conventions/design/de
 6. Write criteria for behavior that a user can see. Do not write criteria for the code structure.
 7. Put the shape of each signal, resource field, and interface in the architecture notes. Do this before you write tasks.
 8. Do not edit a task with the status `done`. Make a new task.
-9. The first story of a project is `S0-scaffold`. No other story starts before it is done. It has these tasks. Each lists its files in `Files`:
-   - `svelte-dev`: the pnpm workspace; the root `package.json` with the scripts of `deploy/dev-env.md`, `engines` (`node` 22 or newer), and `packageManager`; `.nvmrc`, `.npmrc`, `.gitignore`, `.dockerignore`, `.prettierrc`, `eslint.config.js`, `tsconfig.json`, `.env.example`.
-   - `svelte-dev`: `apps/web` (`pnpm dlx sv create`, with `adapter-node`), `packages/ui`, and `packages/shared`; `svelte.config.js`, `vite.config.ts`, the Vitest config, `playwright.config.ts`, `hooks.server.ts`, the route `/healthz`, the migration runner `apps/web/migrate.mjs`, the logger, and the i18n setup. Add the dev dependencies that the conventions name: `vitest`, `jsdom`, `prettier`, `@intlify/eslint-plugin-svelte`, `@axe-core/playwright`, `postcss`. Set `test:integration` to `vitest run --passWithNoTests` and `test:e2e` to `playwright test --pass-with-no-tests`, so that an empty project passes.
-   - `svelte-dev`: the seed script in `apps/web/seed/`; the delivered files of `lore/design/ASSETS.md` in `apps/web/static/assets/`; `packages/ui/tokens.css` as a copy of `lore/design/tokens.css`.
-   - `rust-dev` (only with a macOS app): `apps/desktop/src-tauri/` (`create-tauri-app`), the root `Cargo.toml`, `rust-toolchain.toml`, `rustfmt.toml`, `clippy.toml`, `deny.toml`, `crates/`.
-   - `devops`: `compose.yaml`, the `Dockerfile`, the CI workflow, `renovate.json`.
+9. The first story of a project is `S0-scaffold`. It runs on `main`. No other story starts before it is done. Put the tasks in this order. Each lists its files in `Files`:
+   1. `devops`: `compose.yaml`, `.dockerignore`, `renovate.json`. (First, so that the database exists for the next tasks.)
+   2. `svelte-dev`: the pnpm workspace; the root `package.json` with the scripts of `deploy/dev-env.md`, `engines` (`node` 22 or newer), and `packageManager`; `.nvmrc`, `.npmrc`, `.gitignore`, `.prettierrc`, `eslint.config.js`, `tsconfig.json`, `.env.example`, `pnpm-workspace.yaml`. Put all dev dependencies in the root `package.json`: `vitest`, `jsdom`, `prettier`, `eslint`, `svelte-check`, `@intlify/eslint-plugin-svelte`, `@axe-core/playwright`, `@playwright/test`, `postcss`.
+   3. `svelte-dev`: `apps/web` (`pnpm dlx sv create --template minimal --types ts --no-add-ons --no-install apps/web`, then `adapter-node`), `packages/ui` (`tokens.css` and `base.css` as copies of the files in `lore/design/`), `packages/shared`; `svelte.config.js`, `vite.config.ts`, the Vitest config, `playwright.config.ts`, `hooks.server.ts`, the route `/healthz`, the migration runner `apps/web/migrate.mjs`, the logger, the i18n setup, and one smoke test with the headers `Criterion` and `Level`. Set `test:integration` to `vitest run --passWithNoTests` and `test:e2e` to `playwright test --pass-with-no-tests`. A script that prints to the console uses `process.stdout.write`, not `console.log`.
+   4. `svelte-dev`: the seed script in `apps/web/seed/`; the files of `lore/design/assets-in/` copied to `apps/web/static/assets/` as `lore/design/ASSETS.md` says.
+   5. `rust-dev` (only with a macOS app): `apps/desktop/src-tauri/` (`pnpm create tauri-app apps/desktop --manager pnpm --template svelte-ts --yes`), the root `Cargo.toml`, `rust-toolchain.toml`, `rustfmt.toml`, `clippy.toml`, `deny.toml`, `crates/`, and the public updater key in `tauri.conf.json`. A `svelte-dev` task before it makes the frontend part of `apps/desktop`.
+   6. `devops`: the `Dockerfile` (it copies `apps/web/migrate.mjs`) and the CI workflow.
 
-   Its criteria use the level `integration`. Example: "when `pnpm db:up` and `pnpm db:migrate` run on an empty folder, then `pnpm test:integration` passes".
+   Its criteria use the level `integration`. A criterion can be checked by running the named command. Example: "when `pnpm db:up` and `pnpm db:migrate` run on an empty folder, then `pnpm test:integration` passes".
 10. Plan each standard surface in `.claude/conventions/surfaces.md` that the product builds. A story or a task names the surface, or the intake removed it. Do not leave export, delete, the legal pages, 404, and 500 to the end.
+11. In `Files`, write plain paths separated by commas. A folder ends with `/`. Do not use globs or comments.
+12. Mark which tasks can run at the same time: give a task `Depends on` only when it needs the result of another task, and keep the `Files` of parallel tasks apart. The main session runs tasks in parallel in one worktree only when their `Files` do not overlap.

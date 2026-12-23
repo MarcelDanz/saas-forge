@@ -84,7 +84,7 @@ Cloudflare receives all web traffic. The privacy policy names Cloudflare as a pr
 | Agent | Owns | Reviewer |
 |---|---|---|
 | `product-owner` | `lore/product/` | none (user approves) |
-| `tech-lead` | `lore/tech/` (ADRs, stack, limits, layout), `lore/legal/`, `.claude/conventions/legal/countries/` | none (user approves) |
+| `tech-lead` | `lore/tech/` (ADRs, stack, limits, layout), `lore/legal/` (also `lore/legal/countries/<cc>.md` for a country that the suite lacks) | none (user approves) |
 | `ux-designer` | `lore/design/` (design system, design documents, intake) | `product-owner` (`ux-reviewer` judges the running app at the end of a feature) |
 | `copywriter` | `lore/copy/` | `product-owner` |
 | `planner` | `saga/` | none |
@@ -261,14 +261,10 @@ A missing `jq` or `perl` blocks the call (the hooks fail closed). The hook paths
 | Admin panel, feature flags, audit log | later | when needed |
 | Multi-tenancy (organizations, roles) | later conventions | when needed |
 
-## 13. Order of work
+## 13. Git flow
 
-1. `tech-lead` writes the ADRs (layout, hosting stack, database).
-2. Rework the copied parts: `install.sh`, `tdd`, `plan-story` table, `settings.json`.
-3. Take the design source: scripts, references, themes. Adapt the skill to `ui-craft`. Test the linter on a design document and on a `.svelte` file.
-4. Write `design-diff.mjs`, `design-intake`, `ux-review`, `ux-designer`, `ux-reviewer`, `product-owner`, `copywriter`, `tester`.
-5. Write the web conventions and agents: `svelte-dev`, `svelte-reviewer`, `svelte/`, `typescript/`, `web/`, `design/`, `i18n.md`, hooks.
-6. Write auth, billing, email, database, security conventions; `security-reviewer`, `database-reviewer`.
-7. Write Rust and Tauri: `rust-dev`, `rust-reviewer`, `rust/`, `tauri/`.
-8. Write `devops`, `deploy/`, `smoke-test`, `release-gate`, `release-macos`, `legal/`.
-9. Write README and `THIRD-PARTY-NOTICES.md`. Review `.claude/` (hooks, MCP, permissions) for risky config with the `security-reviewer` checklist.
+- One story is one feature: one branch, one worktree (`.worktrees/<short-name>`), one PR. `S0-scaffold` runs on `main`.
+- `.claude/scripts/worktree.sh` makes the worktree (`new`), restarts an attempt (`retry`), and removes the worktree after the merge (`remove`). Each worktree has its own `.env` (seeded from the root), its own database `app_<short_name>`, and its own port.
+- A fix loop is three fixes for one problem. If it fails at any check, the whole story is thrown away. The branch is deleted, the worktree stays, and a new branch `<type>/<short-name>-a2` (then `-a3`) starts from `main`. The new agents get no note of the failed attempt. After the third attempt the main session asks the user.
+- A merge conflict that the owner cannot resolve in three loops is not an attempt. The task is blocked and the user helps.
+- Tasks of one story run in parallel in the worktree when their `Files` do not overlap.

@@ -1,0 +1,7 @@
+reports/
+node_modules/
+.svelte-kit/
+target/
+.env
+.env.*
+!.env.example

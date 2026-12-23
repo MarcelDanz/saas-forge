@@ -27,14 +27,13 @@ copy() { # copy <path relative to the repo>
 cd "$source_dir"
 while IFS= read -r file; do copy "$file"; done < <(find .claude docs CLAUDE.md .mcp.json -type f ! -name settings.local.json | sort)
 
-# Add the ignore lines that are missing.
+# Add the ignore lines that are missing. The order matters: ".env.*" comes before "!.env.example".
 touch "$target/.gitignore"
-for line in "reports/" "node_modules/" ".svelte-kit/" "target/" ".env" ".DS_Store"; do
+for line in "reports/" "node_modules/" ".svelte-kit/" "target/" ".env" ".env.*" "!.env.example" ".tmp/" ".DS_Store"; do
   grep -qxF "$line" "$target/.gitignore" || echo "$line" >> "$target/.gitignore"
 done
 
 cd "$target"
-[[ -d .git ]] || git init -q -b main
 
 # Check the tools. Print the install command for this system.
 case "$(uname -s)" in
@@ -48,11 +47,29 @@ missing() { # missing <command> <package>
 }
 missing git git
 missing jq jq
+missing curl curl
 missing node nodejs
+missing npx npm
 missing pnpm pnpm
+missing gh gh
 missing cargo rustup
-missing stripe stripe-cli
-command -v chromium > /dev/null 2>&1 || command -v chromium-browser > /dev/null 2>&1 || command -v google-chrome > /dev/null 2>&1 \
-  || [[ -d "/Applications/Google Chrome.app" ]] || { echo "Missing tool: Chrome or Chromium (needed for screenshots)"; hint chromium; }
+missing stripe stripe/stripe-cli/stripe
+if command -v node > /dev/null 2>&1; then
+  node_major=$(node -p 'process.versions.node.split(".")[0]')
+  [[ "$node_major" -ge 18 ]] || echo "Node $node_major is too old. The suite needs Node 18 or newer."
+fi
+if command -v cargo > /dev/null 2>&1; then
+  cargo audit --version > /dev/null 2>&1 || echo "Missing cargo tool: cargo-audit  (cargo install cargo-audit --locked)"
+  cargo deny --version > /dev/null 2>&1 || echo "Missing cargo tool: cargo-deny  (cargo install cargo-deny --locked)"
+fi
 
+command -v git > /dev/null 2>&1 && { [[ -d .git ]] || git init -q -b main; }
+
+# The settings of the suite hold the hooks and the permissions. An existing file is never merged.
+if [[ -f "$source_dir/.claude/settings.json" && "$force" != "--force" ]] && ! cmp -s "$source_dir/.claude/settings.json" .claude/settings.json; then
+  echo "WARNING: .claude/settings.json already existed and is not the file of the suite."
+  echo "  The hooks and permissions of the suite are not active. Merge by hand: diff $source_dir/.claude/settings.json .claude/settings.json"
+fi
+
+echo "Screenshots need a browser. After 'pnpm install' run: pnpm exec playwright install chromium (or set CHROME_PATH to a Chrome binary)."
 echo "Done. Start Claude Code in $target."

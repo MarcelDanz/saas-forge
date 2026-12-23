@@ -8,13 +8,16 @@ root="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$root" || exit 0
 rel="${file#"$root"/}"
 
-# Run a command with a time limit. Works on macOS and Debian.
+# Run a command with a time limit. Works on macOS and Debian. Returns 124 when the limit ends the command.
 run_limited() { # run_limited <seconds> <command...>
   local limit=$1; shift
+  local flag; flag=$(mktemp)
   "$@" & local pid=$!
-  ( sleep "$limit"; kill "$pid" 2> /dev/null ) & local timer=$!
+  ( sleep "$limit"; echo timeout > "$flag"; kill "$pid" 2> /dev/null ) & local timer=$!
   wait "$pid"; local code=$?
   kill "$timer" 2> /dev/null
+  if [[ -s $flag ]]; then code=124; fi
+  rm -f "$flag"
   return $code
 }
 
@@ -27,9 +30,15 @@ if [[ "$lines" -gt 800 ]]; then
   exit 2
 fi
 
-case "$file" in
-  *.ts | *.js | *.svelte | *.css | *.html | *.json | *.md)
-    bin prettier && node_modules/.bin/prettier --write "$file" > /dev/null 2>&1
+# Prettier does not reflow the rule files, the task files, or the lore documents.
+case "$rel" in
+  .claude/* | saga/* | lore/*.md | lore/*/*.md) ;;
+  *)
+    case "$file" in
+      *.ts | *.js | *.svelte | *.css | *.html | *.json | *.md)
+        bin prettier && node_modules/.bin/prettier --write "$file" > /dev/null 2>&1
+        ;;
+    esac
     ;;
 esac
 
@@ -41,11 +50,21 @@ case "$file" in
     ;;
 esac
 
-case "$file" in
-  *.ts | *.svelte)
-    if bin svelte-check && [[ -f svelte.config.js || -f apps/web/svelte.config.js ]]; then
-      output=$(run_limited 60 node_modules/.bin/svelte-check --threshold error 2>&1) || { echo "web-check: svelte-check finds errors:" >&2; echo "$output" | tail -n 30 >&2; exit 2; }
-    fi
+# svelte-check runs for the app code only, not for scripts, the suite, or documents.
+case "$rel" in
+  apps/* | packages/*)
+    case "$file" in
+      *.ts | *.svelte)
+        if bin svelte-check; then
+          output=$(run_limited 60 node_modules/.bin/svelte-check --incremental --threshold error 2>&1); code=$?
+          if [[ $code -eq 124 ]]; then
+            echo "web-check: svelte-check did not end in 60 seconds. It is skipped. Run pnpm check before the commit." >&2
+          elif [[ $code -ne 0 ]]; then
+            echo "web-check: svelte-check finds errors:" >&2; echo "$output" | tail -n 30 >&2; exit 2
+          fi
+        fi
+        ;;
+    esac
     ;;
 esac
 

@@ -29,8 +29,9 @@ case "$1" in
       }' "${files[@]}"
     ;;
   status)
-    id=$2
-    new=$3
+    id=${2:-}
+    new=${3:-}
+    [[ -n "$id" && -n "$new" ]] || { echo "Usage: task.sh status <task ID> <open|in progress|done|blocked>" >&2; exit 1; }
     case "$new" in open | "in progress" | done | blocked) ;; *) echo "Unknown status: $new" >&2; exit 1 ;; esac
     file=$(grep -l "^### $id:" "${files[@]}")
     [[ -n "$file" ]] || { echo "Unknown task: $id" >&2; exit 1; }

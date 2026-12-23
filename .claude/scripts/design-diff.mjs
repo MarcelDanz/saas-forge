@@ -179,9 +179,38 @@ function checkAssets(doc, out) {
     const name = src.slice('/assets/'.length);
     const row = list.split('\n').find((l) => l.startsWith('|') && l.includes('/' + name));
     if (!row) { out.push(`ASSET ${src}: no row in ASSETS.md`); continue; }
-    const path = row.split('|')[2]?.trim().replace(/`/g, '');
-    if (!path || !existsSync(resolve(repo, path))) out.push(`ASSET ${src}: file ${path} does not exist`);
+    const cells = row.split('|').map((c) => c.trim().replace(/`/g, ''));
+    const [path, format, size, status] = [cells[2], cells[3], cells[4], cells[5]];
+    if (!path || !existsSync(resolve(repo, path))) { out.push(`ASSET ${src}: file ${path} does not exist`); continue; }
+    const ext = path.split('.').pop().toLowerCase();
+    if (format && ext !== format.toLowerCase()) out.push(`ASSET ${src}: format is ${ext}, ASSETS.md asks for ${format}`);
+    if (status !== 'delivered') continue; // a stand-in holds the slot. Only the real file must have the size.
+    const want = /^(\d+)x(\d+)/.exec(size ?? '');
+    const have = want && imageSize(readFileSync(resolve(repo, path)), ext);
+    if (want && have && (have.width < +want[1] || have.height < +want[2])) {
+      out.push(`ASSET ${src}: size is ${have.width}x${have.height}, ASSETS.md asks for ${want[1]}x${want[2]}`);
+    }
   }
+}
+
+// Read the pixel size from the file header. Returns null for a format that has no size here (svg, others).
+function imageSize(b, ext) {
+  if (ext === 'png' && b.length > 24) return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) };
+  if (ext === 'webp' && b.length > 30 && b.toString('ascii', 0, 4) === 'RIFF') {
+    const kind = b.toString('ascii', 12, 16);
+    if (kind === 'VP8X') return { width: 1 + b.readUIntLE(24, 3), height: 1 + b.readUIntLE(27, 3) };
+    if (kind === 'VP8 ') return { width: b.readUInt16LE(26) & 0x3fff, height: b.readUInt16LE(28) & 0x3fff };
+    if (kind === 'VP8L') { const v = b.readUInt32LE(21); return { width: (v & 0x3fff) + 1, height: ((v >> 14) & 0x3fff) + 1 }; }
+  }
+  if ((ext === 'jpg' || ext === 'jpeg') && b[0] === 0xff && b[1] === 0xd8) {
+    for (let i = 2; i + 9 < b.length; ) {
+      if (b[i] !== 0xff) { i++; continue; }
+      const marker = b[i + 1];
+      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) return { height: b.readUInt16BE(i + 5), width: b.readUInt16BE(i + 7) };
+      i += 2 + b.readUInt16BE(i + 2);
+    }
+  }
+  return null;
 }
 
 // ---------- Run ----------

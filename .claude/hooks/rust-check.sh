@@ -13,13 +13,14 @@ while [[ "$dir" != "/" && ! -f "$dir/Cargo.toml" ]]; do dir="$(dirname "$dir")";
 cd "$dir" || exit 0
 
 cargo fmt > /dev/null 2>&1
-output=$(cargo clippy --quiet -- -D warnings 2>&1) || { echo "rust-check: clippy finds problems:" >&2; echo "$output" | tail -n 40 >&2; exit 2; }
+output=$(cargo clippy --quiet --all-targets -- -D warnings 2>&1) || { echo "rust-check: clippy finds problems:" >&2; echo "$output" | tail -n 40 >&2; exit 2; }
 
 # Core crates (crates/): the data-oriented rules of conventions/rust/data-oriented.md.
+# The check removes comments and string literals first, so a word in a comment or a string is no hit.
 case "$file" in
   */crates/*/tests/*) ;;
   */crates/*.rs)
-    hits=$(grep -nE "&mut |<'[a-z_]+|\bdyn |\bArc<|\bRc<|\bRefCell<|\bMutex<|\bOption<|#\[allow" "$file" | grep -vE '^[0-9]+:[[:space:]]*//' | head -n 10)
+    hits=$(perl -ne 's#//.*$##; s/"(?:[^"\\]|\\.)*"//g; print "$.: $_" if /&mut\s|<\x27[a-z_]+|&\x27[a-z_]+\b|\bdyn\s|\bArc<|\bRc<|\bRefCell<|\bMutex<|\bOption<|#\[allow/' "$file" | head -n 10)
     if [[ -n "$hits" ]]; then
       echo "rust-check: core code must follow rust/data-oriented.md (no &mut, lifetimes, dyn, Arc, Rc, RefCell, Mutex, Option, #[allow]). Make the code simpler:" >&2
       echo "$hits" >&2

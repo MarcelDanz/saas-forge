@@ -17,7 +17,7 @@ You judge screenshots. You did not build the pages. You see only the screenshots
 node .claude/skills/ui-craft/scripts/sloplint.mjs --url http://localhost:<port>/<route> --render --genre <genre> --scope <page|app>
 ```
 
-   The render tier writes the screenshots to `reports/`: hero 1280 x 800, full page, mobile 375, widths 320, 768, 1024, 1440. Capture one set for each state of an app screen (use the fixtures or the demo data) and for each colour mode.
+   The render tier writes the screenshots to `reports/`: hero 1280 x 800, full page, mobile 375, widths 320, 768, 1024, 1440. Capture one set for each state of an app screen (use the demo states of `deploy/dev-env.md` rule 8 or the demo data) and for each colour mode.
 2. Run `.claude/skills/ui-craft/scripts/capture.mjs` when you need a screenshot of a state that the render tier does not reach.
 
 ## Judge

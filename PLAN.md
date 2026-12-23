@@ -125,7 +125,7 @@ Intake asks (and nothing about release-only data):
 | Languages | which languages the product supports (default: multi-language), who translates, default language |
 | Accounts and billing UX | sign-up methods (email-password, OAuth providers), plan names, trial, upgrade, cancel, failed-payment messages |
 | Constraints | accessibility (WCAG 2.2 AA default), performance budget, brand rules, existing design system |
-| Desktop | menu bar, window style, shortcuts, offline behaviour and grace period, dark mode |
+| Desktop | menu bar, window style, shortcuts, offline behaviour and offline period, dark mode |
 
 ### 5.2 UI design pipeline
 

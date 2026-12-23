@@ -26,6 +26,6 @@ The intake collects all decisions that the build needs, once. It asks nothing th
 | Languages | Which languages? The default language? Who translates? (Default: more than one language.) |
 | Accounts and billing | Sign-up methods (email and password, Google, Facebook, GitHub, others). Plan names. Trial. Upgrade and cancel flow. Failed-payment messages. |
 | Constraints | Accessibility level (default WCAG 2.2 AA). Performance budget. Brand rules. Existing design system. |
-| Desktop | Menu bar. Window style. Shortcuts. Behaviour offline and the grace period. Dark mode. |
+| Desktop | Menu bar. Window style. Shortcuts. Behaviour offline and the offline period. Dark mode. |
 
 Leave out the blocks of a surface that the project does not build.

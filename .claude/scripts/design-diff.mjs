@@ -227,6 +227,10 @@ const out = [];
 compareDom(dDoc.body, rDom.window.document.body, out);
 compareCss(dDoc.body, rDom.window.document.body, dRules, rRules, dVars, rVars, out);
 checkAssets(dDoc, out);
+const tokenFiles = ['lore/design/tokens.css', 'packages/ui/tokens.css'].map((f) => join(repo, f));
+if (tokenFiles.every((f) => existsSync(f)) && readFileSync(tokenFiles[0], 'utf8') !== readFileSync(tokenFiles[1], 'utf8')) {
+  out.push('TOKENS packages/ui/tokens.css differs from lore/design/tokens.css. Copy the design file.');
+}
 
 const left = out.filter((line) => !allowed.some((a) => line.includes(a)));
 if (left.length === 0) { console.log('design-diff: no difference.'); process.exit(0); }

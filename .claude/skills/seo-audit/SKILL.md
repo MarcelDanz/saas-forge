@@ -13,7 +13,7 @@ Adapted from ECC `seo` (MIT). Fix technical blockers before content. One page ha
 1. List the public URLs of `apps/web` (the sitemap and the marketing routes).
 2. For each URL check the items of `web/seo.md` (crawl, index, titles, descriptions, headings, canonical, hreflang, structured data, internal links, Core Web Vitals).
 3. For each URL check the items of `web/aio-geo.md` (answer-first content, FAQ markup, entity facts, AI crawler rules, citations).
-4. Run the checks with the real pages: `curl -s <url>` for the HTML, and the Lighthouse numbers from `smoke-test` when available.
+4. Run the checks with the real pages: `curl -s <url>` for the HTML, and the LCP and CLS numbers from `smoke-test` when available.
 5. Report.
 
 ## Report

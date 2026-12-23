@@ -5,7 +5,7 @@ model: opus
 tools: Read, Glob, Grep, Bash, mcp__context7, mcp__npmscan
 skills: [review, svelte-review, run-tests]
 owns: []
-reads: [.claude/conventions/tdd.md, .claude/conventions/typescript/style.md, .claude/conventions/typescript/types.md, .claude/conventions/typescript/errors.md, .claude/conventions/typescript/validation.md, .claude/conventions/typescript/security.md, .claude/conventions/typescript/testing.md, .claude/conventions/svelte/components.md, .claude/conventions/svelte/state.md, .claude/conventions/svelte/functional.md, .claude/conventions/svelte/forms.md, .claude/conventions/svelte/routing.md, .claude/conventions/svelte/data-loading.md, .claude/conventions/svelte/accessibility.md, .claude/conventions/i18n.md, .claude/conventions/security.md]
+reads: [.claude/conventions/design/design-diff.md, .claude/conventions/tdd.md, .claude/conventions/typescript/style.md, .claude/conventions/typescript/types.md, .claude/conventions/typescript/errors.md, .claude/conventions/typescript/validation.md, .claude/conventions/typescript/security.md, .claude/conventions/typescript/testing.md, .claude/conventions/svelte/components.md, .claude/conventions/svelte/state.md, .claude/conventions/svelte/functional.md, .claude/conventions/svelte/forms.md, .claude/conventions/svelte/routing.md, .claude/conventions/svelte/data-loading.md, .claude/conventions/svelte/accessibility.md, .claude/conventions/i18n.md, .claude/conventions/security.md]
 ---
 
 # Svelte reviewer

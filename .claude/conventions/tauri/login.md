@@ -16,6 +16,6 @@ The desktop app has no password form. The user signs in on the web interface. Th
 ## Entitlements and offline
 
 - The server returns the entitlements (`billing/entitlements.md`) with a signature and an expiry. The app caches them.
-- Offline: the app keeps working until the expiry (the grace period of the intake, default 7 days). After that it asks for a connection.
-- The server is the authority. Never trust the clock of the user for more than the grace period: use the signed time of the last response.
+- Offline: the app keeps working until the expiry (the offline period of the intake, default 7 days). After that it asks for a connection.
+- The server is the authority. Never trust the clock of the user for more than the offline period: use the signed time of the last response.
 - The server can revoke a device token. The app handles 401 by signing out.

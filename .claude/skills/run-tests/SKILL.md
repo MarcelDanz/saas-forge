@@ -9,7 +9,7 @@ Run only the commands of the parts that the project has (`apps/web`, `apps/deskt
 
 | Check | Command |
 |---|---|
-| Types and Svelte | `pnpm check` |
+| Types and Svelte | `pnpm check` (runs `svelte-check` in each app) |
 | Lint | `pnpm lint` |
 | Build | `pnpm build` |
 | Integration tests | `pnpm test:integration` |
@@ -24,6 +24,6 @@ Run only the commands of the parts that the project has (`apps/web`, `apps/deskt
 ## Result
 
 - Exit code 0 on every command: pass.
-- A run that finds no test also gives exit code 0. Check the number of tests in the output.
+- An empty project must pass: `test:integration` and `test:e2e` use the flags `--passWithNoTests` and `--pass-with-no-tests`. Check the number of tests in the output.
 - Reports go to `reports/`.
 - Never run a coverage tool.

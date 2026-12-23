@@ -24,6 +24,7 @@ Feature
 Feature done
   reviewer: review the whole PR
   tester: run E2E and the app, check the acceptance criteria
+  ux-reviewer: judge the look of the running app (only with UI tasks)
 ```
 
 - The steps inside a domain belong to the owner agent or to a domain skill. This file does not list them.

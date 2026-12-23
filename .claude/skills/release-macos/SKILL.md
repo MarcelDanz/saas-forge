@@ -19,7 +19,7 @@ Walk the user through `docs/release-macos.md`. The user does each step in the Ap
 
 ## Release
 
-1. Set the version in `apps/desktop/src-tauri/tauri.conf.json` and `Cargo.toml`.
+1. `rust-dev` sets the version in `apps/desktop/src-tauri/tauri.conf.json` and `Cargo.toml` in a task of the story. Set `bundle.createUpdaterArtifacts` to `true` there. `devops` then tags the commit.
 2. CI builds on a macOS runner with `tauri build`, signs, and notarizes.
 3. Check: `codesign --verify --deep --strict --verbose=2 <app>`, `spctl -a -vv <app>`, and `xcrun stapler validate <dmg>`.
 4. Upload the `.dmg` and the updater manifest (`latest.json`) to the download location (Garage bucket behind Cloudflare, or a GitHub release).

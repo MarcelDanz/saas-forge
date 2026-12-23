@@ -47,3 +47,6 @@ The table above has no choice for these items. `tech-lead` writes one ADR for ea
 | Logger (server: JSON lines, no secrets) | `typescript/style.md` rule 8 |
 | Desktop crash reporting (with consent) | `surfaces.md` |
 | Where `latest.json` and the update files live | `tauri/updater.md`, `release-macos` |
+| The `subscription` cache table, `stripe_event`, and the signing key of the entitlement file | `billing/stripe.md`, `billing/webhooks.md`, `billing/entitlements.md` |
+| The OAuth test stub for e2e tests | `auth/oauth.md` |
+| The signing key of `latest.json` | `tauri/updater.md` |

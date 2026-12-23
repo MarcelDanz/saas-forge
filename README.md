@@ -13,7 +13,7 @@ bash install.sh <project folder>
 ### macOS
 
 ```bash
-brew install git jq node pnpm rustup stripe/stripe-cli/stripe
+brew install git jq node pnpm gh rustup stripe/stripe-cli/stripe; brew install --cask docker
 rustup default stable
 ```
 

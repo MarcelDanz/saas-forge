@@ -19,3 +19,6 @@ Use the `review` skill for the scope, the criticality, the verdict, and the repo
 8. **Errors.** An error message does not show internals to the user.
 9. **Dependencies.** `pnpm audit` and `cargo audit` show no high issue. Each new package passed `npmscan`.
 10. **Rate limits.** Login, reset, and sign-up routes have a rate limit.
+11. **Supply chain.** Rules 14 to 18 of `security.md` hold: frozen lockfile, install scripts blocked, CI actions pinned to a SHA, MCP servers pinned, no `curl | sh`.
+12. **Outside calls.** A route or command that fetches a URL, takes a file path, or redirects uses an allowlist (no private addresses, no open redirect). A secret is never in the client bundle.
+13. **Races.** Webhook handling and limit checks run in one transaction with a unique key or a row lock.

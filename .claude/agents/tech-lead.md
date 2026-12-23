@@ -3,7 +3,7 @@ name: tech-lead
 description: Use this agent to define the architecture, the technical requirements, and the limits of the project in lore/tech/, and to check work against them.
 model: opus
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch, mcp__context7
-skills: [write-requirements-doc, adr]
+skills: [write-requirements-doc, adr, review]
 owns: [lore/tech/, lore/legal/, .claude/conventions/legal/countries/]
 reads: [.claude/conventions/stack.md, .claude/conventions/security.md]
 ---

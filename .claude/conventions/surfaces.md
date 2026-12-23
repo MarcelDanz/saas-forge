@@ -12,7 +12,7 @@ Each product has these surfaces unless the intake removes one. `planner` makes a
 | Account page: profile, password, connected accounts, sessions and devices | `auth/sessions.md`, `auth/desktop.md` |
 | Plan and billing page with the link to the Stripe Customer Portal | `billing/stripe.md` |
 | Data export and account delete | `legal/eu/gdpr.md` (see the delete rule below) |
-| Legal pages: imprint, privacy, terms, cookie notice | `release-gate` writes them. The footer links to them in each language. |
+| Legal pages: imprint, privacy, terms, cookie notice | `svelte-dev` builds the pages from the templates in `lore/legal/` in an early story (see `plan-story` rule 10). `release-gate` checks the text. The footer links to them in each language. |
 | 404 and 500 pages | `design/states.md` |
 | `/healthz` | `deploy/health.md` |
 | `robots.txt`, `sitemap.xml` | `web/seo.md` |
@@ -23,7 +23,7 @@ Each product has these surfaces unless the intake removes one. `planner` makes a
 | Surface | Rule |
 |---|---|
 | Login through the web interface, and logout | `tauri/login.md` |
-| Offline state and the grace period | `tauri/login.md`, `auth/desktop.md` |
+| Offline state and the offline period | `tauri/login.md`, `auth/desktop.md` |
 | Update prompt | `tauri/updater.md` |
 | About window with the version and the legal links | `tauri/windows.md` |
 | Crash report with consent | `rust/errors.md`, `deploy/health.md` |

@@ -3,7 +3,7 @@ name: database-reviewer
 description: Use this agent to review a schema change, a migration, or a query, including fifth normal form. It changes no file.
 model: opus
 tools: Read, Glob, Grep, Bash, mcp__context7
-skills: [review, database-review]
+skills: [review, database-review, run-tests]
 owns: []
 reads: [.claude/conventions/database/schema-5nf.md, .claude/conventions/database/migrations.md, .claude/conventions/database/queries.md, .claude/conventions/database/security.md, .claude/conventions/database/sqlite-local.md]
 ---

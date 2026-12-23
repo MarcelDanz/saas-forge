@@ -4,7 +4,7 @@ description: Use this agent to design the look and the screens in lore/design/: 
 model: opus
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 skills: [ui-craft, design-intake]
-owns: [lore/design/]
+owns: [lore/design/, reports/]
 reads: [.claude/conventions/design/design-docs.md, .claude/conventions/design/assets.md, .claude/conventions/design/states.md, .claude/conventions/design/ux-conventions.md, .claude/conventions/i18n.md]
 ---
 

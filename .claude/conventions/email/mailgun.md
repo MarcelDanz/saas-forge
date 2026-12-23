@@ -10,3 +10,4 @@
 8. In development and tests, use the Mailgun sandbox domain or a local stub. Never send to real users from a test.
 9. Never put a secret or a one-time token in a subject. Tokens are in links that expire.
 10. Set `Reply-To` to the support address of the product.
+11. Turn off open and click tracking for a transactional email (verification, reset, receipt). Tracking rewrites the links and leaks the one-time token to the tracker.

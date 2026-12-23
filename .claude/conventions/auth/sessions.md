@@ -12,3 +12,5 @@ Lucia-style sessions. The Lucia library is a learning resource. We write the cod
 8. Make a new session ID at sign-in. Never reuse a token.
 9. Delete expired sessions in a scheduled job.
 10. Check the user, the email-verified flag, and the entitlement on the server for each protected route.
+11. A session has an idle lifetime (default 30 days, renewed on use) and an absolute lifetime (default 90 days). Set the cookie with `__Host-`, `HttpOnly`, `Secure`, and `SameSite=Lax`.
+12. A user who signs in only with OAuth has no password. For a sensitive step (security.md rule 26) such a user signs in again with the provider (a new `max_age` or `prompt=login` request), or enters an email code.

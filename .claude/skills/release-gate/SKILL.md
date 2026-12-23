@@ -21,7 +21,7 @@ The main session asks the user, in one numbered message:
 
 `tech-lead` writes the answers to `lore/legal/ENTITY.md`, with the country code of the company (`ee` for Estonia). Mark a missing answer `open`.
 
-The country code selects the file `.claude/conventions/legal/countries/<cc>.md`. Read only that file. If the country has no file, `tech-lead` writes it with the outline of `ee.md`.
+The country code selects the file `.claude/conventions/legal/countries/<cc>.md`. Read only that file. If the suite has no file for the country, `tech-lead` writes it in `lore/legal/countries/<cc>.md` with the outline of `ee.md`. Read that file in place of the suite file.
 
 ## 2. Produce
 

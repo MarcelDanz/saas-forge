@@ -13,3 +13,4 @@ Adapted from ECC `customer-billing-ops` (MIT).
 9. Never store card data. Never log full Stripe objects with personal data.
 10. Failed payment: Stripe retries (Smart Retries). The app shows a banner and an email from the lifecycle set.
 11. Give each price a `lookup_key`. The code reads the price by `lookup_key`, not by id. Tests use a Stripe test clock for trials and renewals.
+12. Use a restricted key for the server (only the resources that the app needs). The webhook handler has its own signing secret and needs no API key for the check. Keep the live keys out of the repo and out of CI (`deploy/secrets.md`).

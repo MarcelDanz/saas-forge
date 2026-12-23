@@ -2,7 +2,7 @@
 
 Server side of `tauri/login.md`.
 
-1. `GET /desktop/login` needs a web session. If none, it shows the normal sign-in. After sign-in it stores `code_challenge` and `state`, makes a one-time `code` (hash stored, 2 minutes, one use) and redirects to the app deep link.
+1. `GET /desktop/login` needs a web session. If none, it shows the normal sign-in. After sign-in it stores `code_challenge` and `state`, makes a one-time `code` (hash stored, 60 seconds, one use) and redirects to the app deep link.
 2. `POST /api/desktop/token` takes `code` and `code_verifier`. It checks `sha256(code_verifier) == code_challenge`. It returns a refresh token (random, hashed in the database, tied to a device name), a short access token (15 minutes), and the signed entitlements.
 3. `POST /api/desktop/refresh` rotates the refresh token. If an old token is used again, revoke the whole device chain.
 4. `POST /api/desktop/revoke` revokes the token. The user can revoke each device on the account page.

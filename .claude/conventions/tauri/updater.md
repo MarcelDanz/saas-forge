@@ -8,3 +8,4 @@
 6. Test each release: install the previous version, update, and check the new version.
 7. A minimum supported version may be enforced by the server (`426` on the API). The app then asks for an update.
 8. Set `bundle.createUpdaterArtifacts` to `true`. Staple the notarization ticket to the `.app` and to the `.dmg`.
+9. Plan the rotation of the updater key: the app accepts the new public key in a signed update before the old key is retired. The app refuses an update with a lower version than the installed one (no downgrade).

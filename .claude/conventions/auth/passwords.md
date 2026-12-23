@@ -10,5 +10,6 @@
 8. Use `autocomplete="current-password"` and `"new-password"` so a password manager works.
 9. A code that the user types (email verification, one-time code) has an attempt limit (5) and expires in 15 minutes. Store only a hash of it. Compare in constant time.
 10. Sign-up and sign-in give the same answer and take the same time for a known and an unknown email. Hash a dummy password when the user does not exist.
-11. Hash with Argon2id. Start with `memoryCost` 19456 (KiB), `timeCost` 2, `parallelism` 1. Raise them when the server allows it.
-12. A reset page sends `Referrer-Policy: no-referrer`. A reset signs out all other sessions.
+11. A reset page sends `Referrer-Policy: no-referrer`. A reset signs out all other sessions.
+12. Build the link of a verification or reset email from the fixed `ORIGIN` setting. Never use the `Host` header.
+13. Sign-up with an email that has an account sends no new session. Pre-hijack check: an OAuth sign-in joins an existing account only when the provider says that the email is verified and the account email is verified too.

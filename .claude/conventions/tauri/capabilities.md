@@ -9,3 +9,5 @@
 7. Turn on the hardened runtime and use a minimal entitlements file (`windows.md`).
 8. Set `withGlobalTauri` to `false` and `freezePrototype` to `true` in `tauri.conf.json`. Add `base-uri 'self'` and `form-action 'self'` to the CSP.
 9. The `opener` capability allows only `https:` URLs.
+10. Use the isolation pattern (`app.security.pattern.use = "isolation"`). Never set `dangerousRemoteDomainIpcAccess`. A remote page gets no IPC access.
+11. A deep link is input from any app on the machine. Check it like a request: allow only known paths, and never run an action from it without a user click.

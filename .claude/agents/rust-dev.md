@@ -4,8 +4,8 @@ description: Use this agent to implement the tasks from saga/ in Rust: the Tauri
 model: sonnet
 tools: Read, Glob, Grep, Write, Edit, Bash, mcp__context7
 skills: [tdd, run-tests]
-owns: [apps/desktop/src-tauri/, crates/, Cargo.toml, Cargo.lock, rust-toolchain.toml, clippy.toml, deny.toml]
-reads: [.claude/conventions/tdd.md, .claude/conventions/rust/style.md, .claude/conventions/rust/errors.md, .claude/conventions/rust/patterns.md, .claude/conventions/rust/data-oriented.md, .claude/conventions/rust/periphery.md, .claude/conventions/rust/security.md, .claude/conventions/rust/testing.md, .claude/conventions/tauri/ipc.md, .claude/conventions/tauri/capabilities.md, .claude/conventions/tauri/testing.md]
+owns: [apps/desktop/src-tauri/, crates/, Cargo.toml, Cargo.lock, rust-toolchain.toml, clippy.toml, deny.toml, rustfmt.toml]
+reads: [.claude/conventions/tdd.md, .claude/conventions/rust/style.md, .claude/conventions/rust/errors.md, .claude/conventions/rust/patterns.md, .claude/conventions/rust/data-oriented.md, .claude/conventions/rust/periphery.md, .claude/conventions/rust/security.md, .claude/conventions/rust/testing.md, .claude/conventions/tauri/ipc.md, .claude/conventions/tauri/capabilities.md, .claude/conventions/tauri/testing.md, .claude/conventions/stack.md]
 ---
 
 # Rust developer

@@ -31,3 +31,6 @@ Checklist for all code. Based on the OWASP Top 10 (2025): broken access control 
 24. A log never holds a password, a token, a code, a card number, a full email, or a Stripe payload. Redact these keys in the logger.
 25. A secret is never in the client bundle: use `$env/dynamic/private` at run time. A variable with `PUBLIC_` or a Coolify build variable is public.
 26. A user can finish a destructive or sensitive step (delete account, change email, change password) only after a new sign-in or a password check.
+27. A fetch of a user-supplied URL (SSRF) resolves the host name itself, checks the address (no loopback, private, link-local, or metadata ranges), and connects to that address. Check again after each redirect. This stops DNS rebinding.
+28. Log injection: write logs as JSON, with the user input as a value, never in the message text. Set a retention period for logs (default 30 days).
+29. A delete-account request removes the user from: the database, backups (at the next rotation, and the user is told), Stripe (rule of `surfaces.md`), Mailgun, and the logs after the retention period. An export of the data needs a new sign-in.

@@ -12,7 +12,7 @@ const ONLY_ERRORS = args.includes('--errors');
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
-    if (name === 'node_modules' || name === '.hallmark' || name.startsWith('.')) continue;
+    if (name === 'node_modules' || name.startsWith('.')) continue;
     const p = join(dir, name);
     const st = statSync(p);
     if (st.isDirectory()) { if (name !== 'fixtures') walk(p, out); }
@@ -184,12 +184,12 @@ for (const f of MD) {
   }
 }
 
-const stampRe = /Hallmark · (macrostructure|studied):/g;
+const stampRe = /UI Craft · (macrostructure|studied):/g;
 for (const f of TEXT) {
   const src = read(f);
   if (/[\u2014\u2013]/.test(src)) for (const m of src.matchAll(/[\u2014\u2013]/g)) add('error', f, lineAt(src, m.index), 'dash', 'em or en dash');
   for (const m of src.matchAll(stampRe)) add('error', f, lineAt(src, m.index), 'stamp', `old stamp field "${m[1]}:"; the stamp opens with shape, genre, theme`);
-  for (const m of src.matchAll(/(?:Hallmark[^\n]{0,200}|\*\/[^\n]{0,0})\bv(\d+\.\d+\.\d+)\b/g)) {
+  for (const m of src.matchAll(/(?:UI Craft[^\n]{0,200}|\*\/[^\n]{0,0})\bv(\d+\.\d+\.\d+)\b/g)) {
     if (VERSION && m[1] !== VERSION && !/v0\.|v1\./.test(`v${m[1]}`)) add('error', f, lineAt(src, m.index), 'version', `v${m[1]} where the skill is v${VERSION}`);
   }
 }
@@ -285,7 +285,7 @@ for (const target of clean) {
 
 const FIX = join(ROOT, 'scripts', 'fixtures');
 {
-  const tmp = mkdtempSync(join(tmpdir(), 'hallmark-links-'));
+  const tmp = mkdtempSync(join(tmpdir(), 'ui-craft-links-'));
   try {
     const project = join(tmp, 'project');
     const shared = join(tmp, 'shared');
@@ -302,7 +302,7 @@ const FIX = join(ROOT, 'scripts', 'fixtures');
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 }
 {
-  const tmp = mkdtempSync(join(tmpdir(), 'hallmark-build-targets-'));
+  const tmp = mkdtempSync(join(tmpdir(), 'ui-craft-build-targets-'));
   try {
     writeFileSync(join(tmp, 'source.css'), ':root { --paper: #f3f2ef; }');
     for (const dir of ['dist', 'build', 'coverage']) {
@@ -325,7 +325,7 @@ const FIX = join(ROOT, 'scripts', 'fixtures');
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 }
 {
-  const tmp = mkdtempSync(join(tmpdir(), 'hallmark-dot-'));
+  const tmp = mkdtempSync(join(tmpdir(), 'ui-craft-dot-'));
   try {
     const theme = join(tmp, '.vitepress');
     mkdirSync(join(theme, '.cache'), { recursive: true });
@@ -356,7 +356,7 @@ for (const [name, ok, msg] of existsSync(FIX) ? expectations : []) {
 
 const keptDir = join(FIX, 'kept');
 if (existsSync(keptDir)) {
-  const tmp = mkdtempSync(join(tmpdir(), 'hallmark-kept-'));
+  const tmp = mkdtempSync(join(tmpdir(), 'ui-craft-kept-'));
   try {
     const run = (flag) => spawnSync(process.execPath, [join(ROOT, 'scripts', 'sloplint.mjs'), 'index.html', flag, '--json'], { encoding: 'utf8', cwd: tmp });
     copyFileSync(join(keptDir, 'before.html'), join(tmp, 'index.html'));
@@ -379,7 +379,7 @@ const pkgFile = join(REPO, 'package.json');
 if (existsSync(pkgFile)) {
   let pkg = null;
   try { pkg = JSON.parse(read(pkgFile)); } catch {}
-  if (pkg && pkg.name === 'hallmark') {
+  if (pkg && pkg.name === 'ui-craft') {
     if (pkg.version !== VERSION) add('error', pkgFile, 1, 'version', `package.json says ${pkg.version} where SKILL.md says ${VERSION}`);
     const docs = ['README.md', 'ROADMAP.md', ...(existsSync(join(REPO, 'docs')) ? readdirSync(join(REPO, 'docs')).filter((n) => n.endsWith('.md')).map((n) => join('docs', n)) : [])].map((n) => join(REPO, n)).filter(existsSync);
     for (const f of docs) {

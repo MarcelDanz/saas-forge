@@ -17,30 +17,19 @@ const themeFile = join(THEMES, `${slug}.md`);
 if (!existsSync(themeFile)) { console.error(`no theme at ${themeFile}`); process.exit(1); }
 if (!existsSync(page)) { console.error(`no page at ${page}`); process.exit(1); }
 
-let puppeteer = null;
-const roots = [process.env.HALLMARK_PUPPETEER, process.cwd(), HERE].filter(Boolean);
-try { const { execSync } = await import('node:child_process'); roots.push(dirname(execSync('npm root -g', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim())); } catch {}
-for (const root of roots) {
-  for (const name of ['puppeteer-core', 'puppeteer']) {
-    try { puppeteer = (await import(pathToFileURL(createRequire(join(root, 'noop.js')).resolve(name)).href)).default; } catch {}
-    if (puppeteer) break;
-  }
-  if (puppeteer) break;
+// Playwright is a dev dependency of the project (@playwright/test).
+let chromium = null;
+for (const name of ['playwright', '@playwright/test']) {
+  try { const m = await import(pathToFileURL(createRequire(join(process.cwd(), 'noop.js')).resolve(name)).href); chromium = m.chromium ?? m.default?.chromium; } catch {}
+  if (chromium) break;
 }
-if (!puppeteer) { console.error('picture.mjs needs puppeteer-core or puppeteer (local, global or HALLMARK_PUPPETEER)'); process.exit(1); }
-const CHROMES = [process.env.CHROME_PATH, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Chromium.app/Contents/MacOS/Chromium', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/snap/bin/chromium', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', 'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'];
-const findChrome = () => { const c = CHROMES.find((x) => x && existsSync(x)); if (c) return c; try { const b = typeof puppeteer.executablePath === 'function' ? puppeteer.executablePath() : null; if (typeof b === 'string' && existsSync(b)) return b; } catch {} return null; };
-const chrome = findChrome();
-if (!chrome) { console.error('no Chrome or Chromium found; set CHROME_PATH to its executable'); process.exit(1); }
-const browser = await puppeteer.launch({ executablePath: chrome, headless: true });
-const p = await browser.newPage();
-await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
-await p.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
-await p.goto(pathToFileURL(page).href, { waitUntil: 'networkidle0', timeout: 45000 }).catch(() => {});
-await p.evaluate(async () => { document.documentElement.classList.add('hallmark-shot'); await document.fonts.ready; for (const i of document.querySelectorAll('img[loading="lazy"]')) i.loading = 'eager'; for (let y = 0; y < document.documentElement.scrollHeight; y += 700) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); } window.scrollTo(0, 0); const waiting = [...document.images].filter((i) => !i.complete); await Promise.race([Promise.all(waiting.map((i) => new Promise((r) => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); }))), new Promise((r) => setTimeout(r, 15000))]); await Promise.all([...document.images].map((i) => (i.complete && i.naturalWidth && i.decode ? i.decode().catch(() => {}) : null))); });
+if (!chromium) { console.error('picture.mjs needs Playwright in the project (install @playwright/test)'); process.exit(1); }
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, headless: true });
+const p = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+await p.goto(pathToFileURL(page).href, { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {});
+await p.evaluate(async () => { document.documentElement.classList.add('ui-craft-shot'); await document.fonts.ready; for (const i of document.querySelectorAll('img[loading="lazy"]')) i.loading = 'eager'; for (let y = 0; y < document.documentElement.scrollHeight; y += 700) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); } window.scrollTo(0, 0); const waiting = [...document.images].filter((i) => !i.complete); await Promise.race([Promise.all(waiting.map((i) => new Promise((r) => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); }))), new Promise((r) => setTimeout(r, 15000))]); await Promise.all([...document.images].map((i) => (i.complete && i.naturalWidth && i.decode ? i.decode().catch(() => {}) : null))); });
 await new Promise((r) => setTimeout(r, 800));
 // the viewport itself, not a clip: a clipped capture re-lays the page out and drops content sized in container units
-await p.bringToFront();
 const first = await p.screenshot({ type: 'png' });
 let y = Number(yArg);
 if (!yArg || Number.isNaN(y)) y = await p.evaluate(() => { const s = [...document.querySelectorAll('section')].map((e) => e.getBoundingClientRect().top + scrollY).filter((t) => t > 700); return s.length ? Math.round(s[0] - 40) : 1800; });
@@ -52,8 +41,7 @@ const cssPath = join(dirname(page), 'style.css');
 const head = (existsSync(cssPath) ? readFileSync(cssPath, 'utf8').slice(0, 600) : '') + '\n' + stamp;
 const shape = (/shape:\s*([^·*\n]+?)\s*[·*\n]/.exec(head) || [])[1];
 const hero = (/hero:\s*([^·*\n]+?)\s*[·*\n]/.exec(head) || [])[1];
-const c = await browser.newPage();
-await c.setViewport({ width: 960, height: 1208, deviceScaleFactor: 1 });
+const c = await browser.newPage({ viewport: { width: 960, height: 1208 }, deviceScaleFactor: 1 });
 await c.setContent(`<body style="margin:0;background:#8a8a8a"><img src="data:image/png;base64,${first.toString('base64')}" style="display:block;width:960px;height:600px"><div style="height:8px"></div><img src="data:image/png;base64,${lower.toString('base64')}" style="display:block;width:960px;height:600px"></body>`, { waitUntil: 'load' });
 const out = join(THEMES, `${slug}.jpg`);
 writeFileSync(out, await c.screenshot({ type: 'jpeg', quality: 80, clip: { x: 0, y: 0, width: 960, height: 1208 } }));

@@ -38,43 +38,34 @@ const scale = Number(flag('scale', '2'));
 const selector = flag('selector', '');
 const SIZES = { desktop: [1440, 900, false], laptop: [1280, 800, false], tablet: [834, 1112, true], phone: [390, 844, true] };
 
-let puppeteer = null;
-const roots = [process.env.HALLMARK_PUPPETEER, process.cwd(), HERE].filter(Boolean);
-const globalRoot = async () => { try { const { execSync } = await import('node:child_process'); return dirname(execSync('npm root -g', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()); } catch { return null; } };
-for (const root of roots) {
-  for (const n of ['puppeteer-core', 'puppeteer']) {
-    try { puppeteer = (await import(pathToFileURL(createRequire(join(root, 'noop.js')).resolve(n)).href)).default; } catch {}
-    if (puppeteer) break;
-  }
-  if (puppeteer) break;
+// Playwright is a dev dependency of the project (@playwright/test).
+let chromium = null;
+for (const n of ['playwright', '@playwright/test']) {
+  try { const m = await import(pathToFileURL(createRequire(join(process.cwd(), 'noop.js')).resolve(n)).href); chromium = m.chromium ?? m.default?.chromium; } catch {}
+  if (chromium) break;
 }
-if (!puppeteer) { const g = await globalRoot(); for (const n of ['puppeteer-core', 'puppeteer']) { if (puppeteer || !g) break; try { puppeteer = (await import(pathToFileURL(createRequire(join(g, 'noop.js')).resolve(n)).href)).default; } catch {} } }
-if (!puppeteer) { console.error('capture.mjs needs puppeteer-core or puppeteer (local, global or HALLMARK_PUPPETEER). Without it, take the screenshots with the harness or the OS (imagery.md § 4).'); process.exit(1); }
-const CHROMES = [process.env.CHROME_PATH, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Chromium.app/Contents/MacOS/Chromium', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/snap/bin/chromium', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', 'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'];
-const findChrome = () => { const c = CHROMES.find((x) => x && existsSync(x)); if (c) return c; try { const b = typeof puppeteer.executablePath === 'function' ? puppeteer.executablePath() : null; if (typeof b === 'string' && existsSync(b)) return b; } catch {} return null; };
-const chrome = findChrome();
+if (!chromium) { console.error('capture.mjs needs Playwright in the project (install @playwright/test).'); process.exit(1); }
 if (has('cdp')) {
   const port = Number(flag('cdp', ''));
   if (!Number.isInteger(port) || port < 1 || port > 65535) { console.error('--cdp takes the app\'s DevTools port, for example --cdp 9222'); process.exit(2); }
   const want = flag('target', '').toLowerCase();
-  const app = await puppeteer.connect({ browserURL: `http://127.0.0.1:${port}`, defaultViewport: null }).catch((e) => { console.error(`no DevTools endpoint on port ${port}: ${e.message}`); process.exit(1); });
+  const app = await chromium.connectOverCDP(`http://127.0.0.1:${port}`).catch((e) => { console.error(`no DevTools endpoint on port ${port}: ${e.message}`); process.exit(1); });
   let page = null;
-  for (const pg of await app.pages()) { const t = (await pg.title().catch(() => '')).toLowerCase(); if (!want || t.includes(want)) { page = pg; break; } }
-  if (!page) { console.error(`no window${want ? ` titled like "${want}"` : ''} on port ${port}`); await app.disconnect(); process.exit(1); }
+  for (const pg of app.contexts().flatMap((c) => c.pages())) { const t = (await pg.title().catch(() => '')).toLowerCase(); if (!want || t.includes(want)) { page = pg; break; } }
+  if (!page) { console.error(`no window${want ? ` titled like "${want}"` : ''} on port ${port}`); await app.close(); process.exit(1); }
   mkdirSync(out, { recursive: true });
   const file = join(out, `${name}-app${selector ? '-part' : ''}.png`);
   const el = selector ? await page.$(selector) : null;
-  if (selector && !el) { console.error(`no element matches ${selector}`); await app.disconnect(); process.exit(1); }
+  if (selector && !el) { console.error(`no element matches ${selector}`); await app.close(); process.exit(1); }
   await (el || page).screenshot({ path: file });
   const box = el ? await el.boundingBox() : await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
   const dpr = await page.evaluate(() => devicePixelRatio).catch(() => 1);
   const rel = relative(process.cwd(), file);
   console.log(`${rel}  ${Math.round(box.width * dpr)} x ${Math.round(box.height * dpr)}  (app window)`);
   console.log(`  <img src="${rel.split(sep).join('/')}" width="${Math.round(box.width * dpr)}" height="${Math.round(box.height * dpr)}" alt="" loading="lazy">`);
-  await app.disconnect();
+  await app.close();
   process.exit(0);
 }
-if (!chrome) { console.error('no Chrome or Chromium found; set CHROME_PATH'); process.exit(1); }
 
 const isUrl = /^https?:\/\//i.test(target);
 const urlFor = (route) => {
@@ -85,18 +76,16 @@ const urlFor = (route) => {
   return r.origin === u.origin ? r.href : null;
 };
 mkdirSync(out, { recursive: true });
-const browser = await puppeteer.launch({ executablePath: chrome, headless: true });
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, headless: true });
 const made = [];
 try {
   for (const route of isUrl ? routes : ['/']) {
     for (const size of sizes) {
       const [w, h, mobile] = SIZES[size] || SIZES.desktop;
-      const p = await browser.newPage();
-      if (has('dark')) await p.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }]);
-      await p.setViewport({ width: w, height: h, deviceScaleFactor: scale, isMobile: mobile, hasTouch: mobile });
+      const p = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: scale, isMobile: mobile, hasTouch: mobile, colorScheme: has('dark') ? 'dark' : 'light' });
       const to = urlFor(route);
       if (!to) { console.log(`skip ${route}: not on ${new URL(target).origin}`); await p.close(); continue; }
-      const res = await p.goto(to, { waitUntil: 'networkidle2', timeout: 45000 }).catch((e) => ({ err: e.message }));
+      const res = await p.goto(to, { waitUntil: 'networkidle', timeout: 45000 }).catch((e) => ({ err: e.message }));
       if (res && res.err) { console.log(`skip ${route} at ${size}: ${res.err}`); await p.close(); continue; }
       if (isUrl && res && !res.ok() && res.status() !== 304) {
         console.log(`skip ${route} at ${size}: HTTP ${res.status()} from ${res.url()}`);
@@ -105,7 +94,6 @@ try {
       }
       await p.evaluate(async () => { if (document.fonts) await document.fonts.ready; for (const i of document.querySelectorAll('img[loading="lazy"]')) i.loading = 'eager'; await Promise.race([Promise.all([...document.images].filter((i) => !i.complete).map((i) => new Promise((r) => { i.onload = i.onerror = r; }))), new Promise((r) => setTimeout(r, 6000))]); }).catch(() => {});
       await new Promise((r) => setTimeout(r, wait));
-      await p.bringToFront();
       const slug = route === '/' ? 'home' : route.replace(/^\/|\/$/g, '').replace(/[^\w-]+/g, '-');
       const stem = join(out, `${name}-${slug}-${size}${selector ? '-part' : ''}`);
       let file = `${stem}.png`, suffix = 2;

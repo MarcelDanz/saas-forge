@@ -10,7 +10,7 @@ Status: implemented on branch `feat/saas-suite`. This file describes the design.
 ## 2. Rules of the suite
 
 1. **Self-contained.** The suite uses only what `install.sh` puts in the project: `.claude/`, `.mcp.json`, `CLAUDE.md`. No agent, skill, MCP server, or plugin from the user's own Claude setup. Copied parts are rewritten in our style (short, ASD-STE100).
-2. **One licence file.** `THIRD-PARTY-NOTICES.md` in the forge lists each source (ECC, hallmark), its licence (MIT), and its copyright line. No licence file is copied per file.
+2. **One licence file.** `THIRD-PARTY-NOTICES.md` in the forge lists each source (ECC and the design source), its licence (MIT), and its copyright line. No licence file is copied per file.
 3. **Install everything.** `install.sh` installs all parts. Planning decides which products a project builds. The project deletes the parts it does not need.
 4. **macOS and Debian.** `install.sh`, hooks, and scripts run on macOS (local) and Debian (remote devbox). Use POSIX tools only (no GNU-only `sed -i`, `find`, `date` flags). The README has one setup section for each system.
 5. **Ask late.** Intake asks only what the build needs. Information that matters only at release is asked by the release gate (see 5.3).
@@ -19,7 +19,7 @@ Status: implemented on branch `feat/saas-suite`. This file describes the design.
 8. **Conventions.** One concern per file. Each agent lists the files it needs in `reads`. An agent loads nothing else. Split a file that grows too long.
 9. **Database.** Relational. Fifth normal form (5NF) is enforced. The only exception class is a raw log of external payloads (for example Stripe webhook events), recorded in an ADR by `tech-lead`. `database-reviewer` checks each schema change.
 10. **Stack choices.** Database: Postgres for the web, SQLite for the desktop (`tech-lead` may change this by ADR when a product needs it). Auth: Lucia-style sessions. Email: Mailgun. Deploy: self-hosted Coolify behind Cloudflare (3.4). macOS distribution: direct download. Localization: multi-language by default.
-11. **Design.** All hallmark house rules apply. Design documents are self-contained HTML and CSS. `svelte-dev` translates them into SvelteKit components. Design references are loaded in full (no token saving).
+11. **Design.** All house rules of `ui-craft` apply. Design documents are self-contained HTML and CSS. `svelte-dev` translates them into SvelteKit components. Design references are loaded in full (no token saving).
 
 ## 3. Layout
 
@@ -98,7 +98,7 @@ Cloudflare receives all web traffic. The privacy policy names Cloudflare as a pr
 - `tech-lead` owns the project-level decisions: stack, database, auth, hosting, folder layout, performance budgets, limits, ADRs. It runs once at planning (after intake, before `planner`) and in check mode on request.
 - The `plan-story` pair table matches this table. UI tasks name `svelte-reviewer` and the `design-diff` gate.
 - `ux-reviewer` captures its own screenshots (see 5.2).
-- Agent sources: `tester` from ECC `e2e-runner` (Playwright journeys, traces; a flaky test is fixed, not quarantined) and game-forge `tester`; `security-reviewer` from ECC `security-reviewer`; `database-reviewer` from ECC `database-reviewer`; `planner` and `tech-lead` from game-forge, with ECC `search-first` and `documentation-lookup` added as a research rule (look for an existing solution; read current docs through `context7`); `ux-reviewer` from hallmark review prompts. ECC `contract-first` applies to the desktop-to-web API: one Zod schema in `packages/shared` is the contract.
+- Agent sources: `tester` from ECC `e2e-runner` (Playwright journeys, traces; a flaky test is fixed, not quarantined) and game-forge `tester`; `security-reviewer` from ECC `security-reviewer`; `database-reviewer` from ECC `database-reviewer`; `planner` and `tech-lead` from game-forge, with ECC `search-first` and `documentation-lookup` added as a research rule (look for an existing solution; read current docs through `context7`); `ux-reviewer` from the `ui-craft` review prompts. ECC `contract-first` applies to the desktop-to-web API: one Zod schema in `packages/shared` is the contract.
 
 ## 5. Workflow
 
@@ -169,9 +169,9 @@ All in `.claude/conventions/`. Agents list their files in `reads`.
 |---|---|---|
 | `tdd.md` | language-agnostic: criterion to test, Given/When/Then, `expected_` names, determinism, doubles only for time, random, files, network, regression test first for a bug | copied `tdd-conventions.md` (de-gamed); ECC `orch-fix-defect` |
 | `typescript/` `style.md`, `types.md`, `errors.md`, `validation.md`, `security.md`, `testing.md` | no `any`, `unknown` and narrowing, string unions, Zod schemas as types, no `console.log`, secrets from env, Vitest integration and Playwright rules | ECC `rules/typescript/*` |
-| `svelte/` `components.md`, `state.md`, `forms.md`, `routing.md`, `data-loading.md`, `accessibility.md` | Svelte 5 runes, state kinds kept apart, URL as state, SvelteKit form actions, parallel loading, a11y checklist | ECC `rules/web/patterns.md`, `coding-style.md`; ECC `accessibility`; hallmark `interaction-and-states.md`; new (Svelte 5) |
+| `svelte/` `components.md`, `state.md`, `forms.md`, `routing.md`, `data-loading.md`, `accessibility.md` | Svelte 5 runes, state kinds kept apart, URL as state, SvelteKit form actions, parallel loading, a11y checklist | ECC `rules/web/patterns.md`, `coding-style.md`; ECC `accessibility`; `ui-craft` `interaction-and-states.md`; new (Svelte 5) |
 | `web/` `performance.md`, `security-headers.md`, `seo.md`, `aio-geo.md` | Core Web Vitals and bundle budgets, nonce CSP (`kit.csp`), headers, SEO checklist, AIO, AEO, and GEO (structured data, answer-first content, FAQ markup, AI crawler rules in `robots.txt`, `llms.txt` if research shows value) | ECC `rules/web/performance.md`, `security.md`; ECC `seo`; new (AIO/AEO/GEO needs a research task) |
-| `design/` `design-docs.md`, `design-diff.md`, `assets.md`, `states.md`, `ux-conventions.md` | where design documents live, the `design-diff` rules, the `ASSETS.md` format, four states per data region, scope `page` or `app`, pointer to hallmark `gates.md` | hallmark `gates.md`, `design-md.md`, `flow.md` (app screens); new |
+| `design/` `design-docs.md`, `design-diff.md`, `assets.md`, `states.md`, `ux-conventions.md` | where design documents live, the `design-diff` rules, the `ASSETS.md` format, four states per data region, scope `page` or `app`, pointer to `ui-craft` `gates.md` | `ui-craft` `gates.md`, `design-md.md`, `flow.md` (app screens); new |
 | `i18n.md` | all strings external, locale routes, `hreflang`, translated legal pages, locale JSON sync | ECC `i18n-sync`; new |
 | `rust/` `style.md`, `errors.md`, `patterns.md`, `security.md`, `testing.md` | `cargo fmt`, `clippy -D warnings`, borrowing, `thiserror` and `anyhow`, no `unwrap()` outside tests, newtypes, enum state machines, `// SAFETY:`, `cargo audit`, `cargo deny`; integration tests in `tests/`, one per criterion | ECC `rules/rust/*` |
 | `tauri/` `ipc.md`, `capabilities.md`, `login.md`, `keychain.md`, `updater.md`, `windows.md`, `testing.md` | commands and events, capability allowlist, login through the web interface (system browser, deep-link callback), tokens in the macOS Keychain, signed updater, window and menu rules, desktop test approach | new |
@@ -188,9 +188,9 @@ All in `.claude/conventions/`. Agents list their files in `reads`.
 | Skill | Purpose | Source |
 |---|---|---|
 | `next-task`, `plan-story` | orchestration (copied). `plan-story` adds: scope, surface, states, `Source:` design document, second reviewer | game-forge |
-| `ui-craft` | build and audit design documents; one skill for all UI work | hallmark `SKILL.md` and `references/*` (all, read in full), adapted: ask-once replaced by the intake files; theme chosen at intake; output to `lore/design/` |
-| `design-intake` | question list and answer file for the intake | hallmark `flow.md` (ask once); new |
-| `ux-review` | judge prompt, rubric, capture steps for `ux-reviewer` | hallmark `eval/judge.py` rubric, `review-hero.md`, `review-finish.md` |
+| `ui-craft` | build and audit design documents; one skill for all UI work | design source `SKILL.md` and `references/*` (all, read in full), adapted: ask-once replaced by the intake files; theme chosen at intake; output to `lore/design/` |
+| `design-intake` | question list and answer file for the intake | `ui-craft` `flow.md` (ask once); new |
+| `ux-review` | judge prompt, rubric, capture steps for `ux-reviewer` | design source `eval/judge.py` rubric, `review-hero.md`, `review-finish.md` |
 | `ui-demo` | Playwright demo video of the sales page | ECC `ui-demo` |
 | `write-product-doc`, `write-requirements-doc` | product and technical documents | game-forge `write-requirements-doc`; ECC `product-lens` |
 | `adr` | decision records | ECC `architecture-decision-records` |
@@ -208,7 +208,7 @@ All in `.claude/conventions/`. Agents list their files in `reads`.
 
 | Hook | Action | Source |
 |---|---|---|
-| `web-check.sh` (PostToolUse) | Prettier, `eslint --fix`, `svelte-check --incremental` with `timeout 60`, Floor lint (`sloplint`) on design documents; file size guard (800 lines) | ECC `rules/web/hooks.md`, `post-edit-format`; hallmark `sloplint.mjs` |
+| `web-check.sh` (PostToolUse) | Prettier, `eslint --fix`, `svelte-check --incremental` with `timeout 60`, Floor lint (`sloplint`) on design documents; file size guard (800 lines) | ECC `rules/web/hooks.md`, `post-edit-format`; `ui-craft` `sloplint.mjs` |
 | `rust-check.sh` (PostToolUse) | `cargo fmt`, `cargo clippy -D warnings`, `cargo check` | ECC `rules/rust/hooks.md` |
 | `test-gate.sh` (PreToolUse, `git commit`) | run the integration tests (not the Playwright e2e tests); check staged files for secrets, `console.log`, `TODO`; check the commit message format | game-forge `test-gate.sh`; ECC `pre-bash-commit-quality` |
 | `block-no-verify.sh` | block `git commit --no-verify` | ECC `block-no-verify` |
@@ -229,7 +229,7 @@ All in `.claude/conventions/`. Agents list their files in `reads`.
 - GitHub work uses the `gh` CLI.
 - To check later: Stripe MCP, Svelte MCP, a Coolify API or MCP.
 
-## 10. Parts taken from hallmark (`~/Downloads/hallmark-main`)
+## 10. Parts taken for `ui-craft` (design source in `~/Downloads`)
 
 | Part | Destination |
 |---|---|
@@ -260,7 +260,7 @@ All in `.claude/conventions/`. Agents list their files in `reads`.
 
 1. `tech-lead` writes the ADRs (layout, hosting stack, database).
 2. Rework the copied parts: `install.sh`, `tdd`, `plan-story` table, `settings.json`.
-3. Take hallmark: scripts, references, themes. Adapt the skill to `ui-craft`. Test the linter on a design document and on a `.svelte` file.
+3. Take the design source: scripts, references, themes. Adapt the skill to `ui-craft`. Test the linter on a design document and on a `.svelte` file.
 4. Write `design-diff.mjs`, `design-intake`, `ux-review`, `ux-designer`, `ux-reviewer`, `product-owner`, `copywriter`, `tester`.
 5. Write the web conventions and agents: `svelte-dev`, `svelte-reviewer`, `svelte/`, `typescript/`, `web/`, `design/`, `i18n.md`, hooks.
 6. Write auth, billing, email, database, security conventions; `security-reviewer`, `database-reviewer`.

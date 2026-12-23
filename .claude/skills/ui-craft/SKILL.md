@@ -7,7 +7,7 @@ reads: [.claude/conventions/design/design-docs.md, .claude/conventions/design/st
 
 # UI-CRAFT
 
-Adapted from hallmark (MIT). A hard floor against the defaults that every model falls into. A dealt theme, so consecutive builds do not converge. One idea per screen. Above the floor the design is yours.
+A hard floor against the defaults that every model falls into. A dealt theme, so consecutive builds do not converge. One idea per screen. Above the floor the design is yours.
 
 All paths below start at `.claude/skills/ui-craft/`. Call this folder `<skill>`.
 

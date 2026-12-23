@@ -57,4 +57,4 @@ Start Claude Code in the project folder. The main session only orchestrates. It 
 
 ## Project dev dependencies
 
-The suite adds none. The project needs these for the checks: `prettier`, `eslint`, `svelte-check`, `vitest`, `@playwright/test`, `jsdom`, and `postcss` (for `design-diff`), and `puppeteer-core` (for `sloplint --render` and the screenshots; it uses the installed Chrome). Check each one with `npmscan` before you install it.
+The suite adds none. The project needs these for the checks: `prettier`, `eslint`, `svelte-check`, `vitest`, `@playwright/test` (also for `sloplint --render` and the screenshots; it uses the installed Chrome or the Chromium of Playwright), `jsdom`, and `postcss` (for `design-diff`). Check each one with `npmscan` before you install it.

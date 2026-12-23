@@ -1,6 +1,6 @@
 # SaaS forge: plan
 
-Status: draft.
+Status: implemented on branch `feat/saas-suite`. This file describes the design.
 
 ## 1. State of the repo
 
@@ -28,7 +28,7 @@ Status: draft.
 ```
 saas-forge/
   CLAUDE.md  README.md  install.sh  THIRD-PARTY-NOTICES.md  PLAN.md  LICENSE
-  .claude/{agents,skills,rules,conventions,hooks,scripts,references,settings.json}
+  .claude/{agents,skills,rules,conventions,hooks,scripts,settings.json}
   .mcp.json
   docs/                  tutorials copied into projects (release-macos.md)
 ```
@@ -133,14 +133,14 @@ Two checks run at two levels. Each task: `design-diff` (no browser). Each featur
 
 1. `ux-designer` builds each page and each app screen with the `ui-craft` skill (see 7). Output: HTML and CSS in `lore/design/pages/<surface>/`. An app screen has one document per state (loading, empty, error, full). Two kinds of slot exist:
    - `data-copy="<id>"`: text that `copywriter` writes. The slot brief (purpose, tone, maximum length) is in `lore/design/pages/<surface>/<page>.slots.md`.
-   - `data-slot="<id>"`: content from the running app (user data, prices from Stripe). `design-diff` skips it.
+   - `data-live="<id>"`: content from the running app (user data, prices from Stripe). `design-diff` skips it. A picture slot uses `data-slot="<id>"` as the `ui-craft` skill defines it.
 2. `copywriter` writes the copy for each `data-copy` slot in `lore/copy/<page>.md` (`write-copy` skill). `ux-designer` puts the copy into the design documents.
 3. The linter (`sloplint`) checks the design documents.
 4. Asset list: `ux-designer` writes `lore/design/ASSETS.md` from the design documents. Each row has: ID, target path, file name, format, size and aspect ratio, description, art direction (subject, mood, light, composition, text on the image), page that uses it, and status (`requested`, `delivered`, `stand-in`). The user reviews the design documents and the list in the Claude Code canvas and approves them. Then the main session gives the list to the user. The user delivers each file at its path with its name and format. A stand-in (photo library, with credit on the page) fills a slot until the real file arrives.
 5. `planner` makes one task per page or screen: `Source: lore/design/pages/...`, scope `page` or `app`, surface, states.
 6. `svelte-dev` translates the design document into SvelteKit components and writes one fixture per state (`<screen>.<state>.json`). The edit hook runs the linter on `.svelte` and `.css` files.
 7. **Gate per task: `design-diff`** (new script, no browser, no dev server). It loads the route component through Vite SSR and renders it with `svelte/server` `render()` and the fixture of each state. It collects the compiled CSS. Tauri calls come from the fixture. This works for the SPA desktop app, because `render()` does not depend on the SPA setting. It compares the result with the design document:
-   - DOM: landmarks, heading tree, tags, text, `alt`, `aria-*`, `href`, form fields. `data-slot` regions are skipped. Elements match by structure, not by class name.
+   - DOM: landmarks, heading tree, tags, text, `alt`, `aria-*`, `href`, form fields. `data-live` regions and `data-slot` picture slots are skipped. Elements match by structure, not by class name.
    - CSS: declarations per matched element after the cascade, with custom properties resolved.
    - Assets: each file in `ASSETS.md` that the page uses exists at its path, in the requested format and size.
    - Result: a list of differences. The task allows only differences that it names. Layout and pixels are not compared.
@@ -197,7 +197,8 @@ All in `.claude/conventions/`. Agents list their files in `reads`.
 | `write-copy` | positioning, page copy, lifecycle emails, copy review checklist | ECC `marketing-agent`, `marketing-campaign`, `market-research`, `brand-voice` |
 | `tdd` | RED, GREEN, REFACTOR workflow, language-agnostic; points to the language `testing.md` | game-forge `tdd-godot` (generalized) |
 | `run-tests` | build, types, lint, tests, security scan, diff review | ECC `verification-loop`; game-forge `run-tests` |
-| `svelte-review`, `rust-review`, `security-review`, `database-review` | review checklists and report format | game-forge `godot-review`; ECC `security-reviewer`, `database-reviewer`; ECC `click-path-audit` (in `svelte-review`) |
+| `review` | scopes, criticality, verdicts, report format (shared) | game-forge `godot-review` |
+| `svelte-review`, `rust-review`, `security-review`, `database-review` | the checks of each domain; they use `review` | game-forge `godot-review`; ECC `security-reviewer`, `database-reviewer`; ECC `click-path-audit` (in `svelte-review`) |
 | `seo-audit` | SEO, AIO, AEO, GEO audit of the sales pages | ECC `seo`; `web/aio-geo.md` |
 | `i18n-sync` | translate and sync locale files | ECC `i18n-sync` |
 | `smoke-test` | post-deploy checks (console errors, 4xx and 5xx, Core Web Vitals, key elements; never a mutating journey on production) | ECC `browser-qa`, `canary-watch` |
@@ -207,14 +208,14 @@ All in `.claude/conventions/`. Agents list their files in `reads`.
 
 | Hook | Action | Source |
 |---|---|---|
-| `web-check.sh` (PostToolUse) | Prettier, `eslint --fix`, `svelte-check --incremental` with `timeout 60`, Floor lint (`sloplint`) on `.html`, `.css`, `.svelte`; file size guard (800 lines) | ECC `rules/web/hooks.md`, `post-edit-format`; hallmark `sloplint.mjs` |
+| `web-check.sh` (PostToolUse) | Prettier, `eslint --fix`, `svelte-check --incremental` with `timeout 60`, Floor lint (`sloplint`) on design documents; file size guard (800 lines) | ECC `rules/web/hooks.md`, `post-edit-format`; hallmark `sloplint.mjs` |
 | `rust-check.sh` (PostToolUse) | `cargo fmt`, `cargo clippy -D warnings`, `cargo check` | ECC `rules/rust/hooks.md` |
 | `test-gate.sh` (PreToolUse, `git commit`) | run the integration tests (not the Playwright e2e tests); check staged files for secrets, `console.log`, `TODO`; check the commit message format | game-forge `test-gate.sh`; ECC `pre-bash-commit-quality` |
 | `block-no-verify.sh` | block `git commit --no-verify` | ECC `block-no-verify` |
 | `config-protection.sh` | block edits to lint, format, `tsconfig`, `clippy.toml`, and CI files unless the task lists them | ECC `config-protection` |
 | `dev-server-block.sh` | block a foreground `vite dev` or `tauri dev` | ECC `pre-bash-dev-server-block` |
 
-`web-check.sh` calls `sloplint.mjs` directly on every `.html`, `.css`, and `.svelte` file in `lore/design/` and `apps/*/src/`.
+`web-check.sh` runs `sloplint.mjs` on every design document in `lore/design/pages/`. A FAIL blocks the edit. The linter needs the stamp of the `ui-craft` scaffold, so it does not run on `.svelte` files. The built app is linted with `--url` at the end of a feature (`ux-review`) and by `ui-craft audit`.
 
 ## 9. MCP servers (`.mcp.json`, installed in every project)
 
@@ -232,11 +233,11 @@ All in `.claude/conventions/`. Agents list their files in `reads`.
 
 | Part | Destination |
 |---|---|
-| `scripts/sloplint.mjs`, `sloplint-render.mjs`, `refcheck.mjs` | `.claude/scripts/ui-craft/` |
-| `scripts/theme.mjs`, `capture.mjs`, `picture.mjs` | `.claude/scripts/ui-craft/` |
-| `scripts/photos.json` (755 Wikimedia links; credit each photo used) | `.claude/references/ui-craft/` |
-| `references/themes/` (50 themes, pictures, `index.json`) | `.claude/references/ui-craft/themes/` |
-| `references/*.md` (all 25 files: gates, craft, layout, anatomy, imagery, responsive, dark-mode, data-viz, microinteractions, patterns, texture, scroll-choreography, fonts, export-formats, brand-truth, redesign, design-md, comp, direction, flow, interaction-and-states, macrostructures, review-hero, review-finish) and `genres/`, `macrostructures/` | `.claude/references/ui-craft/` (read in full by `ux-designer`) |
+| `scripts/sloplint.mjs`, `sloplint-render.mjs`, `refcheck.mjs` | `.claude/skills/ui-craft/scripts/` |
+| `scripts/theme.mjs`, `capture.mjs`, `picture.mjs` | `.claude/skills/ui-craft/scripts/` |
+| `scripts/photos.json` (755 Wikimedia links; credit each photo used) | `.claude/skills/ui-craft/references/` |
+| `references/themes/` (50 themes, pictures, `index.json`) | `.claude/skills/ui-craft/references/themes/` |
+| `references/*.md` (all 25 files: gates, craft, layout, anatomy, imagery, responsive, dark-mode, data-viz, microinteractions, patterns, texture, scroll-choreography, fonts, export-formats, brand-truth, redesign, design-md, comp, direction, flow, interaction-and-states, macrostructures, review-hero, review-finish) and `genres/`, `macrostructures/` | `.claude/skills/ui-craft/references/` (read in full by `ux-designer`) |
 | `SKILL.md` | `.claude/skills/ui-craft/SKILL.md` (adapted) |
 | Redesign and audit verbs with `--before` and `--kept` checks | inside the `ui-craft` skill; `audit` runs before the first release |
 | Eval judge rubric (six axes, judged gates) | `ux-review` (5.2) |

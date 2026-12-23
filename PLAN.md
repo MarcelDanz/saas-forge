@@ -213,9 +213,12 @@ All in `.claude/conventions/`. Agents list their files in `reads`.
 | `web-check.sh` (PostToolUse) | Prettier (not for `.claude/`, `saga/`, `lore/` documents), `eslint --fix`, `svelte-check --incremental` with a 60 second limit (apps and packages only; a timeout is a note, not an error), Floor lint (`sloplint`) on design documents; file size guard (800 lines) | ECC `rules/web/hooks.md`, `post-edit-format`; `ui-craft` `sloplint.mjs` |
 | `rust-check.sh` (PostToolUse) | `cargo fmt`, `cargo clippy --all-targets -D warnings` (it includes the check); in `crates/` a grep that blocks `&mut`, lifetimes, `dyn`, `Arc`, `Rc`, `RefCell`, `Mutex`, `Option`, `#[allow]` | ECC `rules/rust/hooks.md`; new |
 | `test-gate.sh` (PreToolUse, `git commit`) | run the integration tests (not the Playwright e2e tests); check staged files for secrets, `console.log`, `TODO`; check the commit message (type, scope, 50 characters, footer, no `Co-authored-by`); check the `Criterion:` and `Level:` headers of staged test files; skip the tests when the commit has only documents, tasks, or suite files; timeout 600 | game-forge `test-gate.sh`; ECC `pre-bash-commit-quality` |
-| `block-no-verify.sh` | block the skip-checks flag (long and short) on a commit or push; `lib-command.sh` strips quoted text and heredocs, so a word in a message never triggers a hook | ECC `block-no-verify` |
+| `block-no-verify.sh` | block the skip-checks flag (long and short) on a commit or push; `lib-parse.pl` splits the command into real commands (it looks into `bash -c`, `$()`, `env`, `nohup`, and heredocs), so a word in a message never triggers a hook | ECC `block-no-verify` |
 | `config-protection.sh` | block edits to lint, format, `tsconfig`, `clippy.toml`, and CI files unless the task lists them (the listed paths are never expanded as globs) | ECC `config-protection` |
-| `dev-server-block.sh` | block a foreground `vite dev` or `tauri dev` | ECC `pre-bash-dev-server-block` |
+| `dev-server-block.sh` | block a foreground dev server or watcher (`pnpm dev`, `vite`, `cargo tauri dev`, `vitest` without `run`, and others) | ECC `pre-bash-dev-server-block` |
+| `protect-bash.sh` | block a shell write to `.claude/`, `.mcp.json`, `CLAUDE.md`, and `.git/hooks` in a project (the suite repo is exempt) | new |
+
+A missing `jq` or `perl` blocks the call (the hooks fail closed). The hook paths in `settings.json` are quoted, so a path with a space works. `config-protection.sh` reads the task files from `HEAD`, so an agent cannot unlock itself in the working tree.
 
 `web-check.sh` runs `sloplint.mjs` on every design document in `lore/design/pages/`. A FAIL blocks the edit. The linter needs the stamp of the `ui-craft` scaffold, so it does not run on `.svelte` files. The built app is linted with `--url` at the end of a feature (`ux-review`) and by `ui-craft audit`.
 

@@ -49,6 +49,14 @@ if grep -E -q "console\.log\(|(^|[^A-Za-z])TODO" <<< "$staged"; then
   exit 2
 fi
 
+# 2b. Each new or changed test file has the headers of tdd.md rule 3.
+for t in $(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(test|spec)\.ts$|(^|/)tests/[^/]+\.rs$'); do
+  if ! grep -q 'Criterion:' "$t" || ! grep -q 'Level:' "$t"; then
+    echo "test-gate: $t has no 'Criterion:' and 'Level:' header (tdd.md rule 3)." >&2
+    exit 2
+  fi
+done
+
 # 3. Skip the tests when the commit has no code (documents, tasks, suite files).
 files=$(git diff --cached --name-only)
 [[ "$clean" =~ commit[[:space:]][^\;\&\|]*[[:space:]]-[a-zA-Z]*a ]] && files="$files"$'\n'"$(git diff --name-only)"

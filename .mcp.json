@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp@4.9.19"]
+    },
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@0.0.88", "--browser", "chrome"]
+    },
+    "npmscan": {
+      "type": "http",
+      "url": "https://npmscan.com/api/mcp"
+    }
+  }
+}

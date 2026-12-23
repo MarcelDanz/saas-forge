@@ -8,3 +8,4 @@
 6. Components take typed props. Put shared components in `packages/ui`.
 7. Use `{#each}` with a key. Use `{#if}` for state, not CSS hiding, when the content must leave the DOM.
 8. Keep the markup and the text of the design document. The structure must match (`design-diff`).
+9. A component is thin: it holds markup and calls plain functions for the logic (`svelte/functional.md`). No class in a component or in its modules.

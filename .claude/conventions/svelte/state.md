@@ -8,7 +8,7 @@ Keep the kinds of state apart.
 | URL state (filters, tabs, page, sort) | the URL: `page.url.searchParams`, `goto` |
 | Form state | `use:enhance` and the `form` prop |
 | Local UI state | `$state` in the component |
-| Shared client state | a `.svelte.ts` module with `$state`, only when two distant components need it |
+| Shared client state | a `.svelte.ts` module that exports functions and values, only when two distant components need it. No class, no instance with methods (`svelte/functional.md`). |
 | Derived value | `$derived`. Never `$effect` to copy state. |
 
 1. Use `$effect` only for side effects with the outside world: the DOM, timers, subscriptions. Return a cleanup function.

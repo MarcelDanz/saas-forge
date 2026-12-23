@@ -1,7 +1,7 @@
 ---
 name: svelte-review
 description: Use this skill when you review SvelteKit and TypeScript work. It gives the checks for the web app and the SvelteKit side of the desktop app.
-reads: [.claude/conventions/tdd.md, .claude/conventions/typescript/style.md, .claude/conventions/typescript/types.md, .claude/conventions/svelte/components.md, .claude/conventions/svelte/state.md]
+reads: [.claude/conventions/tdd.md, .claude/conventions/typescript/style.md, .claude/conventions/typescript/types.md, .claude/conventions/svelte/components.md, .claude/conventions/svelte/state.md, .claude/conventions/svelte/functional.md]
 related: [review]
 ---
 
@@ -19,3 +19,10 @@ Use the `review` skill for the scope, the criticality, the verdict, and the repo
 8. **Click path.** Follow each button and form to its handler. Look for a control that does nothing, a handler that is not connected, and a state that cannot be left.
 9. **Errors.** No empty `catch`. No `console.log`. No secret in client code.
 10. **Dependencies.** Each new package is named in the task and passed the `npmscan` check.
+11. **Functional code.** Each of these is a finding: the code can be simpler. Name the simpler form.
+    - A `class`, or a shared-state module that exports an instance with methods.
+    - A function that changes an argument.
+    - `null` or `undefined` in the type of a logic function: the edge must parse the data first.
+    - Logic in a component that a plain `.ts` function can hold.
+    - A branch on `kind` inside a loop over mixed items.
+    - A large value that is changed in place with `$state` instead of `$state.raw`.

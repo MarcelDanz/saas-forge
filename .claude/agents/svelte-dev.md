@@ -5,7 +5,7 @@ model: sonnet
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 skills: [tdd, run-tests]
 owns: [apps/web/, apps/desktop/src/, packages/]
-reads: [.claude/conventions/tdd.md, .claude/conventions/typescript/style.md, .claude/conventions/typescript/types.md, .claude/conventions/typescript/errors.md, .claude/conventions/typescript/validation.md, .claude/conventions/typescript/security.md, .claude/conventions/typescript/testing.md, .claude/conventions/svelte/components.md, .claude/conventions/svelte/state.md, .claude/conventions/svelte/forms.md, .claude/conventions/svelte/routing.md, .claude/conventions/svelte/data-loading.md, .claude/conventions/svelte/accessibility.md, .claude/conventions/security.md]
+reads: [.claude/conventions/tdd.md, .claude/conventions/typescript/style.md, .claude/conventions/typescript/types.md, .claude/conventions/typescript/errors.md, .claude/conventions/typescript/validation.md, .claude/conventions/typescript/security.md, .claude/conventions/typescript/testing.md, .claude/conventions/svelte/components.md, .claude/conventions/svelte/state.md, .claude/conventions/svelte/functional.md, .claude/conventions/svelte/forms.md, .claude/conventions/svelte/routing.md, .claude/conventions/svelte/data-loading.md, .claude/conventions/svelte/accessibility.md, .claude/conventions/security.md]
 ---
 
 # Svelte developer

@@ -5,7 +5,7 @@ model: opus
 tools: Read, Glob, Grep, Bash
 skills: [review, svelte-review, run-tests]
 owns: []
-reads: [.claude/conventions/tdd.md, .claude/conventions/typescript/style.md, .claude/conventions/typescript/types.md, .claude/conventions/svelte/components.md, .claude/conventions/svelte/state.md]
+reads: [.claude/conventions/tdd.md, .claude/conventions/typescript/style.md, .claude/conventions/typescript/types.md, .claude/conventions/svelte/components.md, .claude/conventions/svelte/state.md, .claude/conventions/svelte/functional.md]
 ---
 
 # Svelte reviewer

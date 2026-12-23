@@ -5,7 +5,7 @@ model: opus
 tools: Read, Glob, Grep, Bash
 skills: [review, rust-review, run-tests]
 owns: []
-reads: [.claude/conventions/tdd.md, .claude/conventions/rust/style.md, .claude/conventions/rust/errors.md, .claude/conventions/rust/patterns.md]
+reads: [.claude/conventions/tdd.md, .claude/conventions/rust/style.md, .claude/conventions/rust/errors.md, .claude/conventions/rust/patterns.md, .claude/conventions/rust/data-oriented.md, .claude/conventions/rust/periphery.md]
 ---
 
 # Rust reviewer

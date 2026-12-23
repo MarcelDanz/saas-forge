@@ -40,7 +40,7 @@ feat(billing): add customer portal
 Let a customer manage the plan without a support request.
 
 Agent: svelte-dev
-Agent-Model: claude-sonnet-5-5
+Agent-Model: sonnet
 Triggered-by: S3-T2
 ```
 

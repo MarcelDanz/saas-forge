@@ -7,3 +7,5 @@
 5. Brand IDs that mix up easily: `type UserId = string & { __brand: 'UserId' }`.
 6. Prefer `interface` for object shapes that others extend, `type` for unions.
 7. Avoid type assertions (`as`). Narrow with checks or schemas.
+8. No `null` and no `undefined` in the types of logic functions. Data is complete. The edge (form, `load`, URL, API response) parses it with a Zod schema first.
+9. Use a discriminated union with a `kind` field for values of several kinds. Match it with `switch` and an exhaustive check.

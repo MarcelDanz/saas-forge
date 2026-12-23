@@ -14,4 +14,17 @@ cd "$dir" || exit 0
 
 cargo fmt > /dev/null 2>&1
 output=$(cargo clippy --quiet -- -D warnings 2>&1) || { echo "rust-check: clippy finds problems:" >&2; echo "$output" | tail -n 40 >&2; exit 2; }
+
+# Core crates (crates/): the data-oriented rules of conventions/rust/data-oriented.md.
+case "$file" in
+  */crates/*/tests/*) ;;
+  */crates/*.rs)
+    hits=$(grep -nE "&mut |<'[a-z_]+|\bdyn |\bArc<|\bRc<|\bRefCell<|\bMutex<|\bOption<|#\[allow" "$file" | grep -vE '^[0-9]+:[[:space:]]*//' | head -n 10)
+    if [[ -n "$hits" ]]; then
+      echo "rust-check: core code must follow rust/data-oriented.md (no &mut, lifetimes, dyn, Arc, Rc, RefCell, Mutex, Option, #[allow]). Make the code simpler:" >&2
+      echo "$hits" >&2
+      exit 2
+    fi
+    ;;
+esac
 exit 0

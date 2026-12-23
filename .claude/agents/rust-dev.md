@@ -5,7 +5,7 @@ model: sonnet
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
 skills: [tdd, run-tests]
 owns: [apps/desktop/src-tauri/, crates/]
-reads: [.claude/conventions/tdd.md, .claude/conventions/rust/style.md, .claude/conventions/rust/errors.md, .claude/conventions/rust/patterns.md, .claude/conventions/rust/security.md, .claude/conventions/rust/testing.md, .claude/conventions/tauri/ipc.md, .claude/conventions/tauri/capabilities.md, .claude/conventions/tauri/testing.md]
+reads: [.claude/conventions/tdd.md, .claude/conventions/rust/style.md, .claude/conventions/rust/errors.md, .claude/conventions/rust/patterns.md, .claude/conventions/rust/data-oriented.md, .claude/conventions/rust/periphery.md, .claude/conventions/rust/security.md, .claude/conventions/rust/testing.md, .claude/conventions/tauri/ipc.md, .claude/conventions/tauri/capabilities.md, .claude/conventions/tauri/testing.md]
 ---
 
 # Rust developer
@@ -29,6 +29,7 @@ You implement the tasks from `saga/` in Rust. Tauri rules are in the `tauri/` co
 ## Do not
 
 - Do not write unit tests or run a coverage tool.
-- Do not use `unwrap()` or `expect()` outside tests.
+- Do not use `unwrap()` or `expect()`, also not in tests.
+- Do not use `&mut`, lifetime annotations, `Arc`, `dyn`, or `Option` in `crates/`. Put product logic there as pure functions (`rust/data-oriented.md`). Keep `src-tauri/` as thin as `rust/periphery.md` says.
 - Do not store a secret outside the Keychain.
 - Do not change the SvelteKit side, design documents, or `saga/`. Report the need.

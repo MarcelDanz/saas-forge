@@ -15,7 +15,7 @@ Every schema is in fifth normal form (5NF). A table is in 5NF when each join dep
 
 - Each table has a primary key. Use `uuid` or `bigint identity`. Natural keys only when they never change.
 - Each relation is a foreign key with an explicit `ON DELETE`.
-- Use `NOT NULL`, `UNIQUE`, and `CHECK` for each rule that the data has. A nullable column means "unknown": think about it.
+- Use `NOT NULL`, `UNIQUE`, and `CHECK` for each rule that the data has. Do not use a nullable column. An optional attribute is its own table, with a row only when the value exists. Code that reads the data then gets complete rows (`rust/data-oriented.md`).
 - Use enum tables or `CHECK` lists for states. Not free text.
 - Money: integer of the smallest unit and a currency code. Time: `timestamptz` in UTC.
 - Names: singular `snake_case` table names, `<table>_id` foreign keys.

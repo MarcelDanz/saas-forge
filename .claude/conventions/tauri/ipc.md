@@ -7,4 +7,5 @@
 5. A command that is slow is `async` and does not block the UI thread.
 6. Commands do not return secrets. The token never reaches the webview (`tauri/keychain.md`).
 7. Register only the commands that the UI uses.
-8. In tests of the UI, mock the IPC with `@tauri-apps/api/mocks`.
+8. A command only reads, calls a core function, and writes (`rust/periphery.md`). It holds no product logic.
+9. In tests of the UI, mock the IPC with `@tauri-apps/api/mocks`.

@@ -11,3 +11,6 @@ Adapted from ECC `rules/rust` (MIT).
 7. Make a type `pub` only when another crate needs it. Use `pub(crate)` first.
 8. No `println!` in committed code. Use `tracing`.
 9. Pin the toolchain in `rust-toolchain.toml`.
+10. No `#[allow(...)]`. Fix the cause.
+11. Put these lints in `[workspace.lints]`: `clippy::allow_attributes = "deny"`, `clippy::unwrap_used = "deny"`, `clippy::expect_used = "deny"`, `clippy::cast_possible_truncation = "deny"`, `clippy::arithmetic_side_effects = "warn"`.
+12. In the core crates, `clippy.toml` has `disallowed-types` for `std::sync::Arc`, `std::rc::Rc`, `std::cell::RefCell`, `std::sync::Mutex`. The core crates are `crates/*`.

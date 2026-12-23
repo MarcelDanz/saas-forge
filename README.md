@@ -29,6 +29,16 @@ curl https://sh.rustup.rs -sSf | sh
 
 Install the Stripe CLI from the Stripe documentation. The macOS app builds only on macOS.
 
+## Update a project
+
+Change the suite only in this repository. Never change `.claude/` in a project. To update a project:
+
+```bash
+bash install.sh <project folder> --update
+```
+
+The project must be a git repository with a clean tree. The update copies `.claude/` in full and deletes the files that the suite no longer has. `CLAUDE.md`, `.mcp.json`, and `docs/` can hold project changes, so the update merges them with the version of the last install (kept in `.claude/suite-base/`; commit it). A conflict leaves markers in the file. Fix them, then commit.
+
 ## Use
 
 Start Claude Code in the project folder. The main session only orchestrates. It starts the agents of `.claude/agents/`. The `kickoff` skill runs the steps below in order. The first story is `S0-scaffold`: it creates the workspace, the dev database, the seed data, and the CI. The steps:

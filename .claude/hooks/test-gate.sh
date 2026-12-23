@@ -21,10 +21,11 @@ changes() {
 
 # 1. The commit message (rules/git-conventions.md). Only a message that can be read is checked.
 message=$(jq -r '.git.msgs | join("\n\n")' <<< "$commit")
-if [[ -z "$message" || "$message" == *'$(...)'* || "$message" == *'`...`'* ]]; then
+fvalue=$(jq -r '.git.fvalue' <<< "$commit")
+# The message comes from a heredoc only when it reads from stdin (-F -) or a $(...) holds it. A heredoc of another command is not the message.
+if [[ "$fvalue" == "-" || "$message" == *'$(...)'* || "$message" == *'`...`'* ]]; then
   message=$(jq -r '.heredocs[0] // ""' <<< "$parsed")
 fi
-fvalue=$(jq -r '.git.fvalue' <<< "$commit")
 if [[ -z "$message" && -n "$fvalue" && "$fvalue" != "-" && -f "$fvalue" ]]; then message=$(cat "$fvalue"); fi
 if [[ -n "$message" ]]; then
   subject=$(head -n 1 <<< "$message")

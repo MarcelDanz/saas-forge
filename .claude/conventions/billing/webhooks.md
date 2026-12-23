@@ -9,3 +9,7 @@
 7. Return 5xx only for a real failure that a retry can fix.
 8. Keep the raw event in the append-only table `stripe_event(event_id, received_at, payload jsonb)`. It is the idempotency table and the audit log, and it is the one 5NF exception class (ADR). Code reads only `event_id` from it. Facts come from the payload through the handler into the normal tables.
 9. Test with the Stripe CLI (`stripe listen`, `stripe trigger`) and with signed fixture payloads in integration tests.
+10. Insert the event id in `stripe_event` with `INSERT ... ON CONFLICT DO NOTHING` inside the same transaction as the change. If no row was inserted, return 200 and stop. Never read first and write later.
+11. Reject an event with the wrong `livemode` for the environment.
+12. Handle `charge.dispute.created` and `charge.dispute.closed`: mark the subscription, tell the user, and tell the owner.
+13. Keep only the fields that the app needs from the payload. Delete the raw payload after 90 days. The delete of a user removes or anonymises the rows with the user data.

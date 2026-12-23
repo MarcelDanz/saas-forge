@@ -9,3 +9,4 @@
 7. Register only the commands that the UI uses.
 8. A command only reads, calls a core function, and writes (`rust/periphery.md`). It holds no product logic.
 9. In tests of the UI, mock the IPC with `@tauri-apps/api/mocks`.
+10. A command never takes a file path or a URL from the webview to read, write, or fetch. It takes an id, and Rust looks up the path or URL. If a path is unavoidable, make it absolute with `canonicalize` and check that it is inside the app folder.

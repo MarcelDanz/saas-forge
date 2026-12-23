@@ -12,3 +12,4 @@ Adapted from ECC `customer-billing-ops` (MIT).
 8. Trials, upgrades, downgrades, and cancel are Stripe features. Do not rebuild them.
 9. Never store card data. Never log full Stripe objects with personal data.
 10. Failed payment: Stripe retries (Smart Retries). The app shows a banner and an email from the lifecycle set.
+11. Give each price a `lookup_key`. The code reads the price by `lookup_key`, not by id. Tests use a Stripe test clock for trials and renewals.

@@ -23,3 +23,11 @@ Checklist for all code. Based on the OWASP Top 10 (2025): broken access control 
 16. Pin each CI action to a commit SHA. Pin each MCP server in `.mcp.json` to a version.
 17. Never run `curl | sh` or an unpinned `npx` in CI or in a task.
 18. Renovate updates the dependencies (`deploy/ci.md`). Each update passes the CI and `npmscan`.
+19. A server fetch of a URL from a user (webhook target, image, import) uses an allowlist of hosts. Block private, loopback, and link-local addresses. Do not follow a redirect to another host.
+20. A redirect target (`redirect`, `next`) must be a relative path on the same site, or a value on an allowlist. Never redirect to a URL from the request.
+21. Check the owner of each object on each request (IDOR): the query has `user_id = $session_user`. A test calls the route with the id of another user.
+22. An upload has a size limit, a type check on the content (not the name), a random file name, and no execution. Serve it from another origin with `Content-Disposition: attachment`.
+23. A response with personal or account data sends `Cache-Control: no-store`.
+24. A log never holds a password, a token, a code, a card number, a full email, or a Stripe payload. Redact these keys in the logger.
+25. A secret is never in the client bundle: use `$env/dynamic/private` at run time. A variable with `PUBLIC_` or a Coolify build variable is public.
+26. A user can finish a destructive or sensitive step (delete account, change email, change password) only after a new sign-in or a password check.

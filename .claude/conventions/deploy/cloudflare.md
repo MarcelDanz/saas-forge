@@ -11,3 +11,4 @@ Cloudflare (free plan) is in front of the origin. It is DNS, CDN, DDoS and WAF, 
 7. Turnstile protects the sign-up and password reset forms. Verify the token on the server.
 8. Cloudflare sees all traffic. The privacy policy names it as a processor (`legal/eu/gdpr.md`).
 9. Cloudflare settings are done in the dashboard. `devops` writes the checklist with the exact values in `docs/deploy/cloudflare.md`.
+10. Turn on Authenticated Origin Pulls: Coolify (the proxy) accepts only connections with the Cloudflare client certificate. Close the origin ports to all other addresses.

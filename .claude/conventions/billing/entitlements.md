@@ -9,3 +9,6 @@ An entitlement says what a user may use (a feature, a limit) because of the subs
 5. The desktop app gets a signed copy of the entitlements with an expiry (`tauri/login.md`). The server signs with a key that is not in the repo.
 6. Test each status and each plan with Stripe test clocks and the integration tests.
 7. Never delete data when a plan ends. Limit access, and tell the user.
+8. A `canceled` subscription gives the free plan at once. `canceled` is final: a new checkout makes a new subscription.
+9. A limit check and the write that uses it run in one transaction with a row lock (`SELECT ... FOR UPDATE`) or a unique constraint. Two requests at once must not pass the same limit.
+10. The server picks the plan from a plan key and sets `client_reference_id` itself. It never takes a price id from the client.

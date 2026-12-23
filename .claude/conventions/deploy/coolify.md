@@ -19,8 +19,9 @@ Adapted from ECC `deployment-patterns` (MIT).
     PROTOCOL_HEADER=x-forwarded-proto
     HOST_HEADER=x-forwarded-host
     ADDRESS_HEADER=CF-Connecting-IP
-    XFF_DEPTH=1
     ```
 
 12. Migrations run as a pre-deploy command in Coolify (`node migrate.mjs`: the Dockerfile copies the plain JS runner `apps/web/migrate.mjs` into the image). A failed migration stops the deploy.
 13. Promotion: merge to `staging`, run `smoke-test` against staging, then merge `staging` to `main`. After the production deploy, run `smoke-test` against production. If it fails, roll back (rule 6). `devops` prepares the merges and runs `smoke-test`. The user does the merge to `main` and the production deploy. `devops` reports each result.
+14. The Postgres port is not open to the Internet. Use the internal network of Coolify.
+15. The seed script refuses to run when `NODE_ENV` is `production`.

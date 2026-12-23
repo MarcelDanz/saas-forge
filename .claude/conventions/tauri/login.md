@@ -19,3 +19,5 @@ The desktop app has no password form. The user signs in on the web interface. Th
 - Offline: the app keeps working until the expiry (the offline period of the intake, default 7 days). After that it asks for a connection.
 - The server is the authority. Never trust the clock of the user for more than the offline period: use the signed time of the last response.
 - The server can revoke a device token. The app handles 401 by signing out.
+9. The app keeps the highest server time that it saw (`high_water`) in the Keychain, tied to `user_id` and `device_id`. If the system clock is below `high_water`, the offline period has ended.
+10. The Keychain item is for this device only (`kSecAttrAccessibleWhenUnlockedThisDeviceOnly`). The account name is `<bundle id>:<user_id>`.

@@ -9,3 +9,5 @@ Server side of `tauri/login.md`.
 5. All routes use HTTPS and the schemas of `packages/shared`.
 6. Rate-limit the routes (`auth/csrf.md`).
 7. The access token carries `user_id`, `device_id`, and the expiry. The server loads the entitlements from the subscription for each request that needs them.
+8. The `redirect` of the desktop login is a fixed loopback or custom-scheme value from an allowlist. The browser page shows a consent step ("Open <app>?") before it hands over a code.
+9. The code is single-use, bound to the PKCE verifier, and expires in 60 seconds.

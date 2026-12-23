@@ -11,3 +11,4 @@
 9. Secrets come from the CI secret store. Pull requests from forks get none.
 10. A failed required check blocks the merge.
 11. Dependency updates: `renovate.json` in the repo root. Group the minor and patch updates of one ecosystem in one weekly PR. A major update is its own PR. Renovate also updates the SHA of each pinned action. Each update PR passes the same checks as other PRs, and each new package passes `npmscan`.
+12. A signing key lives in a protected environment. Only protected tags can use it. The key has a password. Write the rotation steps in `docs/deploy/`. Do not use `pull_request_target` with code from a fork.

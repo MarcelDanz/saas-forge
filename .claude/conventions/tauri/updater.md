@@ -7,3 +7,4 @@
 5. The download location is HTTPS behind Cloudflare. Default: the `.dmg` and the update files are release assets on GitHub. `latest.json` is at `https://downloads.<domain>/latest.json`, served from the Garage bucket. Cloudflare does not cache `latest.json` (a bypass rule in `deploy/cloudflare.md`). `tech-lead` may choose another place in an ADR (`stack.md`).
 6. Test each release: install the previous version, update, and check the new version.
 7. A minimum supported version may be enforced by the server (`426` on the API). The app then asks for an update.
+8. Set `bundle.createUpdaterArtifacts` to `true`. Staple the notarization ticket to the `.app` and to the `.dmg`.

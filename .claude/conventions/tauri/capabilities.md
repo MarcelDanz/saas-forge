@@ -7,3 +7,5 @@
 5. Load no remote script. Open external links in the system browser with the `opener` plugin.
 6. Review the capability files in each PR. A new permission needs a reason in the task.
 7. Turn on the hardened runtime and use a minimal entitlements file (`windows.md`).
+8. Set `withGlobalTauri` to `false` and `freezePrototype` to `true` in `tauri.conf.json`. Add `base-uri 'self'` and `form-action 'self'` to the CSP.
+9. The `opener` capability allows only `https:` URLs.

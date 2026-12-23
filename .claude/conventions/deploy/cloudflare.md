@@ -9,5 +9,5 @@ Cloudflare (free plan) is in front of the origin. It is DNS, CDN, DDoS and WAF, 
 5. Origin lock: the VPS firewall accepts 80 and 443 only from the Cloudflare IP ranges (update them monthly from `https://www.cloudflare.com/ips/`). Optionally use Authenticated Origin Pulls.
 6. Real client IP: read `CF-Connecting-IP`. Do not trust `X-Forwarded-For` from other sources. Set the trusted proxy in the app.
 7. Turnstile protects the sign-up and password reset forms. Verify the token on the server.
-8. Cloudflare sees all traffic. The privacy policy names it as a processor (`legal/gdpr.md`).
+8. Cloudflare sees all traffic. The privacy policy names it as a processor (`legal/eu/gdpr.md`).
 9. Cloudflare settings are done in the dashboard. `devops` writes the checklist with the exact values in `docs/deploy/cloudflare.md`.

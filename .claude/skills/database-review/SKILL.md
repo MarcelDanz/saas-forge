@@ -15,5 +15,5 @@ Use the `review` skill for the scope, the criticality, the verdict, and the repo
 4. **Migration.** Forward only. One logical change. It runs on a copy of the data. It does not lock a large table for long.
 5. **Queries.** Parameters only. No `SELECT *`. No query in a loop. Each filter column has an index where the table is large.
 6. **Money and time.** Money is an integer of the smallest unit with a currency code. Time is `timestamptz` in UTC.
-7. **Personal data.** Each personal field is known to `legal/gdpr.md`. Delete and export work for it.
+7. **Personal data.** Each personal field is known to `legal/eu/gdpr.md`. Delete and export work for it.
 8. **Desktop.** SQLite rules of `database/sqlite-local.md`: migrations run at start, a backup before migrating.

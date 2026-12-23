@@ -77,7 +77,7 @@ The app runs on a Coolify VPS. Cloudflare (free plan) sits in front as DNS, CDN,
 | Error tracking | GlitchTip (Sentry-compatible) |
 | Uptime and status | Uptime Kuma |
 
-Cloudflare receives all web traffic. The privacy policy names Cloudflare as a processor (`legal/gdpr.md`). The real client IP comes from the `CF-Connecting-IP` header.
+Cloudflare receives all web traffic. The privacy policy names Cloudflare as a processor (`legal/eu/gdpr.md`). The real client IP comes from the `CF-Connecting-IP` header.
 
 ## 4. Agents
 
@@ -180,7 +180,7 @@ All in `.claude/conventions/`. Agents list their files in `reads`.
 | `billing/` `stripe.md`, `webhooks.md`, `entitlements.md`, `tax.md` | Checkout and Customer Portal, webhook signature and idempotency, one `entitlementsFor(subscription)` function in `packages/shared` used by server checks and sent to the desktop app, Stripe Tax, test mode and test clocks | ECC `customer-billing-ops`, `finance-billing-ops`; new |
 | `email/mailgun.md` | templates, EU region check, SPF, DKIM, DMARC, bounce handling | new |
 | `deploy/` `coolify.md`, `cloudflare.md`, `ci.md`, `secrets.md`, `health.md` | Dockerfile and `adapter-node`, Coolify services (app, Postgres, backups), the hosting stack (3.4), env secrets, health checks, rollback | ECC `deployment-patterns`; new |
-| `legal/` `estonia.md`, `gdpr.md`, `cookies.md`, `vat.md` | EU and Estonian rules for a SaaS (GDPR, ePrivacy consent, consumer withdrawal for digital services, VAT for digital services, entity data); drafted from research with sources | new (research task) |
+| `legal/eu/` `gdpr.md`, `cookies.md`, `vat.md`; `legal/countries/<cc>.md` | EU rules for a SaaS (GDPR, cookie consent, VAT for digital services) and one file for each country (company, imprint, consumer rules, cookie law, retention, VAT rate and threshold). The release gate reads only the file of the company country (`ee` exists) | new (research task) |
 | `security.md` | OWASP Top 10 (2025) checklist, secrets, dependency audit, supply chain | ECC `security-reviewer`, `security-review` |
 
 ## 7. Skills

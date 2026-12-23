@@ -1,7 +1,7 @@
 ---
 name: release-gate
 description: Use this skill once, when the product is finished and the release starts. It asks for the release-only information and checks that the release is ready.
-reads: [.claude/conventions/legal/estonia.md, .claude/conventions/legal/gdpr.md, .claude/conventions/legal/cookies.md, .claude/conventions/legal/vat.md]
+reads: [.claude/conventions/legal/eu/gdpr.md, .claude/conventions/legal/eu/cookies.md, .claude/conventions/legal/eu/vat.md]
 ---
 
 # RELEASE-GATE
@@ -19,11 +19,13 @@ The main session asks the user, in one numbered message:
 5. Apple Developer account (only for the macOS app): the team and the account holder.
 6. The support email and the response time that the product promises.
 
-`tech-lead` writes the answers to `lore/legal/ENTITY.md`. Mark a missing answer `open`.
+`tech-lead` writes the answers to `lore/legal/ENTITY.md`, with the country code of the company (`ee` for Estonia). Mark a missing answer `open`.
+
+The country code selects the file `.claude/conventions/legal/countries/<cc>.md`. Read only that file. If the country has no file, `tech-lead` writes it with the outline of `ee.md`.
 
 ## 2. Produce
 
-`copywriter` drafts the legal pages from the `legal/` conventions and `ENTITY.md`: imprint, privacy policy, terms, cookie notice, refund and withdrawal text. Mark each assumption `(guess)`. The user approves the pages.
+`copywriter` drafts the legal pages from `legal/eu/`, the country file, and `ENTITY.md`: imprint, privacy policy, terms, cookie notice, refund and withdrawal text. The user approves the pages.
 
 ## 3. Check
 

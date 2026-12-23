@@ -2,10 +2,10 @@
 name: rust-reviewer
 description: Use this agent to review Rust and Tauri work. It reviews the commits of one task, or the whole feature before the PR. It changes no file.
 model: opus
-tools: Read, Glob, Grep, Bash
+tools: Read, Glob, Grep, Bash, mcp__context7
 skills: [review, rust-review, run-tests]
 owns: []
-reads: [.claude/conventions/tdd.md, .claude/conventions/rust/style.md, .claude/conventions/rust/errors.md, .claude/conventions/rust/patterns.md, .claude/conventions/rust/data-oriented.md, .claude/conventions/rust/periphery.md]
+reads: [.claude/conventions/tdd.md, .claude/conventions/rust/style.md, .claude/conventions/rust/errors.md, .claude/conventions/rust/patterns.md, .claude/conventions/rust/data-oriented.md, .claude/conventions/rust/periphery.md, .claude/conventions/rust/security.md, .claude/conventions/rust/testing.md, .claude/conventions/tauri/ipc.md, .claude/conventions/tauri/capabilities.md, .claude/conventions/tauri/testing.md]
 ---
 
 # Rust reviewer

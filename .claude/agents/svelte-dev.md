@@ -2,9 +2,9 @@
 name: svelte-dev
 description: Use this agent to implement the tasks from saga/ in SvelteKit and TypeScript: the web app, the sales pages, accounts, billing, email, i18n, the Postgres schema, and the SvelteKit side of the desktop app. The agent follows TDD.
 model: sonnet
-tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch
-skills: [tdd, run-tests]
-owns: [apps/web/, apps/desktop/src/, packages/]
+tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch, mcp__context7, mcp__npmscan
+skills: [tdd, run-tests, i18n-sync]
+owns: [apps/web/, apps/desktop/ (not src-tauri/), packages/, package.json, pnpm-workspace.yaml, pnpm-lock.yaml, eslint.config.js, tsconfig.json, .env.example]
 reads: [.claude/conventions/tdd.md, .claude/conventions/typescript/style.md, .claude/conventions/typescript/types.md, .claude/conventions/typescript/errors.md, .claude/conventions/typescript/validation.md, .claude/conventions/typescript/security.md, .claude/conventions/typescript/testing.md, .claude/conventions/svelte/components.md, .claude/conventions/svelte/state.md, .claude/conventions/svelte/functional.md, .claude/conventions/svelte/forms.md, .claude/conventions/svelte/routing.md, .claude/conventions/svelte/data-loading.md, .claude/conventions/svelte/accessibility.md, .claude/conventions/security.md]
 ---
 

@@ -2,10 +2,10 @@
 name: tester
 description: Use this agent at the end of a feature. It runs the e2e tests, uses the running app, and checks the acceptance criteria. It changes no project file.
 model: opus
-tools: Read, Glob, Grep, Bash
-skills: [run-tests, review, smoke-test]
+tools: Read, Glob, Grep, Bash, mcp__playwright
+skills: [run-tests, review, smoke-test, seo-audit, ui-demo]
 owns: []
-reads: [.claude/conventions/tdd.md]
+reads: [.claude/conventions/tdd.md, .claude/conventions/typescript/testing.md, .claude/conventions/tauri/testing.md, .claude/conventions/svelte/accessibility.md]
 ---
 
 # Tester

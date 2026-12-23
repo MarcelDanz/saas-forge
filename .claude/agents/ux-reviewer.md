@@ -2,10 +2,10 @@
 name: ux-reviewer
 description: Use this agent at the end of a feature with UI tasks. It captures screenshots of the running app and judges the look against the design documents. It changes no project file.
 model: opus
-tools: Read, Glob, Grep, Bash
-skills: [ux-review, review]
+tools: Read, Glob, Grep, Bash, mcp__playwright
+skills: [ux-review, review, ui-craft]
 owns: []
-reads: [.claude/conventions/design/ux-conventions.md]
+reads: [.claude/conventions/design/ux-conventions.md, .claude/conventions/design/states.md, .claude/conventions/design/design-docs.md, .claude/conventions/design/design-diff.md]
 ---
 
 # UX reviewer

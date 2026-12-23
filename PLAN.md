@@ -15,7 +15,7 @@ Status: draft.
 4. **macOS and Debian.** `install.sh`, hooks, and scripts run on macOS (local) and Debian (remote devbox). Use POSIX tools only (no GNU-only `sed -i`, `find`, `date` flags). The README has one setup section for each system.
 5. **Ask late.** Intake asks only what the build needs. Information that matters only at release is asked by the release gate (see 5.3).
 6. **Tests.** No unit tests. No coverage targets. Each acceptance criterion has one integration or e2e test. A criterion that needs a unit test is a wrong criterion. Playwright runs wherever it fits: e2e criteria, user flows (sign-up, login, checkout), the end-of-feature run by `tester`, and CI. It does not run after small HTML or CSS edits. For those, the automated `design-diff` test compares the output HTML and CSS with the design document (see 5.2).
-7. **Hooks and tools.** `eslint --fix` runs after each edit. Only repo-local tools run (no `npx` download).
+7. **Hooks and tools.** `eslint --fix` runs after each edit. Hooks and scripts run only tools from the project (`node_modules`, `cargo`) or the system. MCP servers start from pinned versions (9). A hook does nothing when its files or tool are absent (for example `rust-check.sh` in a project without `Cargo.toml`).
 8. **Conventions.** One concern per file. Each agent lists the files it needs in `reads`. An agent loads nothing else. Split a file that grows too long.
 9. **Database.** Relational. Fifth normal form (5NF) is enforced. The only exception class is a raw log of external payloads (for example Stripe webhook events), recorded in an ADR by `tech-lead`. `database-reviewer` checks each schema change.
 10. **Stack choices.** Database: Postgres for the web, SQLite for the desktop (`tech-lead` may change this by ADR when a product needs it). Auth: Lucia-style sessions. Email: Mailgun. Deploy: self-hosted Coolify behind Cloudflare (3.4). macOS distribution: direct download. Localization: multi-language by default.
@@ -88,8 +88,8 @@ Cloudflare receives all web traffic. The privacy policy names Cloudflare as a pr
 | `ux-designer` | `lore/design/` (design system, design documents) | `ux-reviewer`, `product-owner` |
 | `copywriter` | `lore/copy/` | `product-owner` |
 | `planner` | `saga/` | none |
-| `svelte-dev` | `apps/web`, `packages/`, and the SvelteKit side of `apps/desktop` (auth, billing, email, i18n, database schema and migrations included) | `svelte-reviewer`; plus `security-reviewer` when the task touches auth, billing, webhooks, or secrets; plus `database-reviewer` when it touches the schema |
-| `rust-dev` | `apps/desktop/src-tauri/`, `crates/` (generic Rust; Tauri rules come from `tauri/` conventions) | `rust-reviewer` |
+| `svelte-dev` | `apps/web`, `packages/`, and the SvelteKit side of `apps/desktop` (auth, billing, email, i18n, Postgres schema and migrations included) | `svelte-reviewer`; plus `security-reviewer` when the task touches auth, billing, webhooks, or secrets; plus `database-reviewer` when it touches the schema |
+| `rust-dev` | `apps/desktop/src-tauri/`, `crates/` (generic Rust; Tauri rules come from `tauri/` conventions; desktop SQLite access and migrations included) | `rust-reviewer`; plus `security-reviewer` when the task touches the Keychain, login, or updater; plus `database-reviewer` when it touches the schema |
 | `devops` | CI, Coolify setup, release, signing | `security-reviewer` |
 | `tester` | nothing (writes `reports/`) | n/a |
 | `svelte-reviewer`, `rust-reviewer`, `security-reviewer`, `database-reviewer`, `ux-reviewer` | nothing (read only; `ux-reviewer` writes `reports/`) | n/a |
@@ -107,9 +107,11 @@ Cloudflare receives all web traffic. The privacy policy names Cloudflare as a pr
 1. `product-owner`: product brief (from `product-lens`: who, pain, why now, MVP, anti-goal, metric).
 2. Intake: `ux-designer` and `product-owner` write the question list. The main session asks the user once (one numbered form; "go ahead" accepts inferred answers, marked `inferred`). Facts are never inferred.
 3. `tech-lead`: ADRs for stack, database, auth, hosting, i18n, layout.
-4. `ux-designer`: `lore/design/DESIGN.md`, `tokens.css`, design documents (5.2).
-5. User approves the designs.
-6. `planner`: stories and tasks.
+4. `ux-designer`: `lore/design/DESIGN.md`, `tokens.css`, design documents with slots (5.2).
+5. `copywriter`: copy for the copy slots (5.2).
+6. `ux-designer`: puts the copy into the design documents; writes `ASSETS.md`.
+7. User approves the designs and delivers the assets.
+8. `planner`: stories and tasks.
 
 Intake asks (and nothing about release-only data):
 
@@ -127,18 +129,23 @@ Intake asks (and nothing about release-only data):
 
 ### 5.2 UI design pipeline
 
-1. `ux-designer` builds each page and each app screen with the `hallmark` skill (adapted, see 7). Output: HTML and CSS in `lore/design/pages/<surface>/`. An app screen has one document per state (loading, empty, error, full). Dynamic content is marked with `data-slot`.
-2. The linter (`sloplint`) checks the design documents. The user reviews them in the Claude Code canvas and approves them.
-3. `planner` makes one task per page or screen: `Source: lore/design/pages/...`, scope `page` or `app`, surface, states.
-4. `svelte-dev` translates the design document into SvelteKit components. The edit hook runs the linter on `.svelte` and `.css` files.
-5. **Gate per task: `design-diff`** (new script, no browser). It renders the SvelteKit output to HTML (prerender or SSR from the dev server) and compares it with the design document:
-   - DOM: landmarks, heading tree, tags, text, `alt`, `aria-*`, `href`, form fields. `data-slot` regions are skipped.
+Two checks run at two levels. Each task: `design-diff` (no browser). Each feature (story): the screenshot judge.
+
+1. `ux-designer` builds each page and each app screen with the `ui-craft` skill (see 7). Output: HTML and CSS in `lore/design/pages/<surface>/`. An app screen has one document per state (loading, empty, error, full). Two kinds of slot exist:
+   - `data-copy="<id>"`: text that `copywriter` writes. The slot brief (purpose, tone, maximum length) is in `lore/design/pages/<surface>/<page>.slots.md`.
+   - `data-slot="<id>"`: content from the running app (user data, prices from Stripe). `design-diff` skips it.
+2. `copywriter` writes the copy for each `data-copy` slot in `lore/copy/<page>.md` (`write-copy` skill). `ux-designer` puts the copy into the design documents.
+3. The linter (`sloplint`) checks the design documents.
+4. Asset list: `ux-designer` writes `lore/design/ASSETS.md` from the design documents. Each row has: ID, target path, file name, format, size and aspect ratio, description, art direction (subject, mood, light, composition, text on the image), page that uses it, and status (`requested`, `delivered`, `stand-in`). The user reviews the design documents and the list in the Claude Code canvas and approves them. Then the main session gives the list to the user. The user delivers each file at its path with its name and format. A stand-in (photo library, with credit on the page) fills a slot until the real file arrives.
+5. `planner` makes one task per page or screen: `Source: lore/design/pages/...`, scope `page` or `app`, surface, states.
+6. `svelte-dev` translates the design document into SvelteKit components and writes one fixture per state (`<screen>.<state>.json`). The edit hook runs the linter on `.svelte` and `.css` files.
+7. **Gate per task: `design-diff`** (new script, no browser, no dev server). It loads the route component through Vite SSR and renders it with `svelte/server` `render()` and the fixture of each state. It collects the compiled CSS. Tauri calls come from the fixture. This works for the SPA desktop app, because `render()` does not depend on the SPA setting. It compares the result with the design document:
+   - DOM: landmarks, heading tree, tags, text, `alt`, `aria-*`, `href`, form fields. `data-slot` regions are skipped. Elements match by structure, not by class name.
    - CSS: declarations per matched element after the cascade, with custom properties resolved.
    - Assets: each file in `ASSETS.md` that the page uses exists at its path, in the requested format and size.
    - Result: a list of differences. The task allows only differences that it names. Layout and pixels are not compared.
-6. End of feature: `tester` runs the Playwright e2e tests and the manual checks. `ux-reviewer` captures screenshots itself (hero 1280 x 800, full page 1280, mobile 375, widths 320, 768, 1024, 1440; one shot per state; both themes), runs `sloplint --render`, and judges. It sees only screenshots, `DESIGN.md`, the design documents, and the material list.
-7. Judge scores: six axes from 1 to 5. Page scope: philosophy, hierarchy, execution, specificity, restraint, variety. App scope: variety is replaced by familiarity. Gate: `floorClean`, no axis below 3, overall at least 7.
-8. Asset list: `ux-designer` writes `lore/design/ASSETS.md` from the design documents. Each row has: ID, target path, file name, format, size and aspect ratio, description, art direction (subject, mood, light, composition, text on the image), page that uses it, and status (`requested`, `delivered`, `stand-in`). The main session gives the list to the user. The user delivers each file at its path with its name and format. A stand-in (hallmark photo library, with credit on the page) fills a slot until the real file arrives.
+8. End of feature: the main session starts `tester` and `ux-reviewer`. `tester` runs the Playwright e2e tests and the manual checks. `ux-reviewer` captures screenshots itself (hero 1280 x 800, full page 1280, mobile 375, widths 320, 768, 1024, 1440; one shot per state; both themes), runs `sloplint --render`, and judges. It sees only screenshots, `DESIGN.md`, the design documents, and `ASSETS.md`.
+9. Judge scores: six axes from 1 to 5. Page scope: philosophy, hierarchy, execution, specificity, restraint, variety. App scope: variety is replaced by familiarity. Gate: `floorClean`, no axis below 3, overall at least 7.
 
 ### 5.3 Release gate (once, when the product is finished)
 
@@ -167,9 +174,9 @@ All in `.claude/conventions/`. Agents list their files in `reads`.
 | `design/` `design-docs.md`, `design-diff.md`, `assets.md`, `states.md`, `ux-conventions.md` | where design documents live, the `design-diff` rules, the `ASSETS.md` format, four states per data region, scope `page` or `app`, pointer to hallmark `gates.md` | hallmark `gates.md`, `design-md.md`, `flow.md` (app screens); new |
 | `i18n.md` | all strings external, locale routes, `hreflang`, translated legal pages, locale JSON sync | ECC `i18n-sync`; new |
 | `rust/` `style.md`, `errors.md`, `patterns.md`, `security.md`, `testing.md` | `cargo fmt`, `clippy -D warnings`, borrowing, `thiserror` and `anyhow`, no `unwrap()` outside tests, newtypes, enum state machines, `// SAFETY:`, `cargo audit`, `cargo deny`; integration tests in `tests/`, one per criterion | ECC `rules/rust/*` |
-| `tauri/` `ipc.md`, `capabilities.md`, `keychain.md`, `updater.md`, `windows.md`, `testing.md` | commands and events, capability allowlist, tokens in the macOS Keychain, signed updater, window and menu rules, desktop test approach | new |
+| `tauri/` `ipc.md`, `capabilities.md`, `login.md`, `keychain.md`, `updater.md`, `windows.md`, `testing.md` | commands and events, capability allowlist, login through the web interface (system browser, deep-link callback), tokens in the macOS Keychain, signed updater, window and menu rules, desktop test approach | new |
 | `database/` `schema-5nf.md`, `migrations.md`, `queries.md`, `security.md`, `sqlite-local.md` | 5NF rules and review checklist, forward-only migrations, parameterized queries, least privilege, local desktop database and sync | ECC `database-migrations`, `postgres-patterns`, `rules/rust/security.md` (SQL); new (5NF) |
-| `auth/` `sessions.md`, `passwords.md`, `oauth.md`, `csrf.md` | Lucia-style sessions (hashed session token in the database, expiry, rotation), argon2id passwords, email verification and reset (Mailgun), OAuth with Google, Facebook, GitHub and others, account linking only by verified email, own CSRF protection | new; Lucia guide and `arctic` and `@oslojs/*` docs (verify with Context7) |
+| `auth/` `sessions.md`, `passwords.md`, `oauth.md`, `csrf.md`, `desktop.md` | Lucia-style sessions (hashed session token in the database, expiry, rotation), argon2id passwords, email verification and reset (Mailgun), OAuth with Google, Facebook, GitHub and others, account linking only by verified email, own CSRF protection, desktop token exchange and revoke | new; Lucia guide and `arctic` and `@oslojs/*` docs (verify with Context7) |
 | `billing/` `stripe.md`, `webhooks.md`, `entitlements.md`, `tax.md` | Checkout and Customer Portal, webhook signature and idempotency, one `entitlementsFor(subscription)` function in `packages/shared` used by server checks and sent to the desktop app, Stripe Tax, test mode and test clocks | ECC `customer-billing-ops`, `finance-billing-ops`; new |
 | `email/mailgun.md` | templates, EU region check, SPF, DKIM, DMARC, bounce handling | new |
 | `deploy/` `coolify.md`, `cloudflare.md`, `ci.md`, `secrets.md`, `health.md` | Dockerfile and `adapter-node`, Coolify services (app, Postgres, backups), the hosting stack (3.4), env secrets, health checks, rollback | ECC `deployment-patterns`; new |
@@ -181,7 +188,7 @@ All in `.claude/conventions/`. Agents list their files in `reads`.
 | Skill | Purpose | Source |
 |---|---|---|
 | `next-task`, `plan-story` | orchestration (copied). `plan-story` adds: scope, surface, states, `Source:` design document, second reviewer | game-forge |
-| `hallmark` | build and audit design documents | hallmark `SKILL.md` and `references/*` (all, read in full), adapted: ask-once replaced by the intake files; theme chosen at intake; output to `lore/design/` |
+| `ui-craft` | build and audit design documents; one skill for all UI work | hallmark `SKILL.md` and `references/*` (all, read in full), adapted: ask-once replaced by the intake files; theme chosen at intake; output to `lore/design/` |
 | `design-intake` | question list and answer file for the intake | hallmark `flow.md` (ask once); new |
 | `ux-review` | judge prompt, rubric, capture steps for `ux-reviewer` | hallmark `eval/judge.py` rubric, `review-hero.md`, `review-finish.md` |
 | `ui-demo` | Playwright demo video of the sales page | ECC `ui-demo` |
@@ -195,20 +202,19 @@ All in `.claude/conventions/`. Agents list their files in `reads`.
 | `i18n-sync` | translate and sync locale files | ECC `i18n-sync` |
 | `smoke-test` | post-deploy checks (console errors, 4xx and 5xx, Core Web Vitals, key elements; never a mutating journey on production) | ECC `browser-qa`, `canary-watch` |
 | `release-gate`, `release-macos` | release-time questions and checks; guided Apple signing and notarization setup | new; `release-macos` also writes `docs/release-macos.md` |
-| `security-scan` | scan `.claude/` for risky config; run once after the suite is written (external tool: ask first) | ECC `security-scan` |
 
 ## 8. Hooks (`.claude/settings.json`)
 
 | Hook | Action | Source |
 |---|---|---|
-| `web-check.sh` (PostToolUse) | Prettier, `eslint --fix`, `svelte-check --incremental` with `timeout 60`, hallmark Floor lint on `.html`, `.css`, `.svelte`; file size guard (800 lines) | ECC `rules/web/hooks.md`, `post-edit-format`; hallmark `lint-hook.mjs` |
+| `web-check.sh` (PostToolUse) | Prettier, `eslint --fix`, `svelte-check --incremental` with `timeout 60`, Floor lint (`sloplint`) on `.html`, `.css`, `.svelte`; file size guard (800 lines) | ECC `rules/web/hooks.md`, `post-edit-format`; hallmark `sloplint.mjs` |
 | `rust-check.sh` (PostToolUse) | `cargo fmt`, `cargo clippy -D warnings`, `cargo check` | ECC `rules/rust/hooks.md` |
-| `test-gate.sh` (PreToolUse, `git commit`) | run the integration tests; check staged files for secrets, `console.log`, `TODO`; check the commit message format | game-forge `test-gate.sh`; ECC `pre-bash-commit-quality` |
+| `test-gate.sh` (PreToolUse, `git commit`) | run the integration tests (not the Playwright e2e tests); check staged files for secrets, `console.log`, `TODO`; check the commit message format | game-forge `test-gate.sh`; ECC `pre-bash-commit-quality` |
 | `block-no-verify.sh` | block `git commit --no-verify` | ECC `block-no-verify` |
 | `config-protection.sh` | block edits to lint, format, `tsconfig`, `clippy.toml`, and CI files unless the task lists them | ECC `config-protection` |
 | `dev-server-block.sh` | block a foreground `vite dev` or `tauri dev` | ECC `pre-bash-dev-server-block` |
 
-Hallmark's `lint-hook.mjs` runs only for files with a hallmark stamp or inside `.hallmark/`. The scaffold writes the stamp, and `install.sh` creates `.hallmark/`.
+`web-check.sh` calls `sloplint.mjs` directly on every `.html`, `.css`, and `.svelte` file in `lore/design/` and `apps/*/src/`.
 
 ## 9. MCP servers (`.mcp.json`, installed in every project)
 
@@ -226,13 +232,13 @@ Hallmark's `lint-hook.mjs` runs only for files with a hallmark stamp or inside `
 
 | Part | Destination |
 |---|---|
-| `scripts/sloplint.mjs`, `sloplint-render.mjs`, `lint-hook.mjs`, `refcheck.mjs` | `.claude/scripts/hallmark/` |
-| `scripts/theme.mjs`, `capture.mjs`, `picture.mjs`, `install-hook.mjs` | `.claude/scripts/hallmark/` |
-| `scripts/photos.json` (755 Wikimedia links; credit each photo used) | `.claude/references/hallmark/` |
-| `references/themes/` (50 themes, pictures, `index.json`) | `.claude/references/hallmark/themes/` |
-| `references/*.md` (gates, craft, layout, anatomy, imagery, responsive, dark-mode, data-viz, microinteractions, patterns, texture, scroll-choreography, fonts, export-formats, brand-truth, redesign, design-md, comp, direction, flow, review-hero, review-finish) and `genres/`, `macrostructures/` | `.claude/references/hallmark/` (read in full by `ux-designer`) |
-| `SKILL.md` | `.claude/skills/hallmark/SKILL.md` (adapted) |
-| Redesign and audit verbs with `--before` and `--kept` checks | inside the `hallmark` skill; `audit` runs before the first release |
+| `scripts/sloplint.mjs`, `sloplint-render.mjs`, `refcheck.mjs` | `.claude/scripts/ui-craft/` |
+| `scripts/theme.mjs`, `capture.mjs`, `picture.mjs` | `.claude/scripts/ui-craft/` |
+| `scripts/photos.json` (755 Wikimedia links; credit each photo used) | `.claude/references/ui-craft/` |
+| `references/themes/` (50 themes, pictures, `index.json`) | `.claude/references/ui-craft/themes/` |
+| `references/*.md` (all 25 files: gates, craft, layout, anatomy, imagery, responsive, dark-mode, data-viz, microinteractions, patterns, texture, scroll-choreography, fonts, export-formats, brand-truth, redesign, design-md, comp, direction, flow, interaction-and-states, macrostructures, review-hero, review-finish) and `genres/`, `macrostructures/` | `.claude/references/ui-craft/` (read in full by `ux-designer`) |
+| `SKILL.md` | `.claude/skills/ui-craft/SKILL.md` (adapted) |
+| Redesign and audit verbs with `--before` and `--kept` checks | inside the `ui-craft` skill; `audit` runs before the first release |
 | Eval judge rubric (six axes, judged gates) | `ux-review` (5.2) |
 
 ## 11. New work (no source)
@@ -243,9 +249,9 @@ Hallmark's `lint-hook.mjs` runs only for files with a hallmark stamp or inside `
 
 | Topic | Handling | When |
 |---|---|---|
-| Observability, error tracking, analytics | `tech-lead` ADR (self-hosted options) | planning |
+| Observability, error tracking, analytics, uptime | Umami, GlitchTip, Uptime Kuma (3.4) | planning |
 | Backups, restore test | `deploy/` conventions, Coolify | before release |
-| Support, status page, changelog | later skill | after release |
+| Support, changelog | later skill | after release |
 | Admin panel, feature flags, audit log | later | when needed |
 | Multi-tenancy (organizations, roles) | later conventions | when needed |
 
@@ -253,10 +259,10 @@ Hallmark's `lint-hook.mjs` runs only for files with a hallmark stamp or inside `
 
 1. `tech-lead` writes the ADRs (layout, hosting stack, database).
 2. Rework the copied parts: `install.sh`, `tdd`, `plan-story` table, `settings.json`.
-3. Take hallmark: scripts, references, themes. Adapt the skill. Test the linter on a design document and on a `.svelte` file.
+3. Take hallmark: scripts, references, themes. Adapt the skill to `ui-craft`. Test the linter on a design document and on a `.svelte` file.
 4. Write `design-diff.mjs`, `design-intake`, `ux-review`, `ux-designer`, `ux-reviewer`, `product-owner`, `copywriter`, `tester`.
 5. Write the web conventions and agents: `svelte-dev`, `svelte-reviewer`, `svelte/`, `typescript/`, `web/`, `design/`, `i18n.md`, hooks.
 6. Write auth, billing, email, database, security conventions; `security-reviewer`, `database-reviewer`.
 7. Write Rust and Tauri: `rust-dev`, `rust-reviewer`, `rust/`, `tauri/`.
 8. Write `devops`, `deploy/`, `smoke-test`, `release-gate`, `release-macos`, `legal/`.
-9. Write README and `THIRD-PARTY-NOTICES.md`.
+9. Write README and `THIRD-PARTY-NOTICES.md`. Review `.claude/` (hooks, MCP, permissions) for risky config with the `security-reviewer` checklist.

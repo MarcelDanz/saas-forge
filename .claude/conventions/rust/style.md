@@ -14,3 +14,27 @@ Adapted from ECC `rules/rust` (MIT).
 10. No `#[allow(...)]`. Fix the cause.
 11. Put these lints in `[workspace.lints]`: `clippy::allow_attributes = "deny"`, `clippy::unwrap_used = "deny"`, `clippy::expect_used = "deny"`, `clippy::cast_possible_truncation = "deny"`, `clippy::arithmetic_side_effects = "warn"`.
 12. In the core crates, `clippy.toml` has `disallowed-types` for `std::sync::Arc`, `std::rc::Rc`, `std::cell::RefCell`, `std::sync::Mutex`. The core crates are `crates/*`.
+
+```toml
+# Cargo.toml (workspace root)
+[workspace.lints.clippy]
+allow_attributes = "deny"
+unwrap_used = "deny"
+expect_used = "deny"
+cast_possible_truncation = "deny"
+arithmetic_side_effects = "warn"
+
+# crates/<name>/Cargo.toml
+[lints]
+workspace = true
+```
+
+```toml
+# crates/clippy.toml (core crates only)
+disallowed-types = [
+  { path = "std::sync::Arc",     reason = "core code owns its data (rust/data-oriented.md)" },
+  { path = "std::rc::Rc",        reason = "link with IDs" },
+  { path = "std::cell::RefCell", reason = "no interior mutability in the core" },
+  { path = "std::sync::Mutex",   reason = "the periphery holds the lock" },
+]
+```

@@ -32,6 +32,71 @@ fn rename_item(store: State<'_, Store>, id: u32, name: String) -> Result<Vec<Ite
 }
 ```
 
+## More examples
+
+**The lock is in one place (rule 6).** Take a copy, release the lock, call the core.
+
+```rust
+pub struct Store(Mutex<Vec<Item>>);
+impl Store {
+    fn lock(&self) -> MutexGuard<'_, Vec<Item>> { self.0.lock().unwrap_or_else(PoisonError::into_inner) }
+    pub fn read(&self) -> Vec<Item> { self.lock().clone() } // the lock ends here
+    pub fn write(&self, items: Vec<Item>) { *self.lock() = items; }
+}
+// Wrong: the lock is held while the core runs and across .await
+let guard = store.0.lock().unwrap();
+let next = items::rename(&guard, id, &name)?;
+db::save(&next).await?;
+```
+
+**Time and random values come from the periphery (rule 8).**
+
+```rust
+let now = unix_now();                              // periphery: the clock
+let expired = session::is_expired(&session, now);  // core: data in, data out
+```
+
+**An effect is plain data (rule 9).** The core says what must happen. The periphery does it.
+
+```rust
+// core
+#[repr(u8)]
+pub enum Effect { SendReceipt = 0, RefreshToken = 1 }
+pub fn after_payment(order: &Order) -> Vec<Effect> { … }
+
+// periphery
+for effect in items::after_payment(&order) {
+    match effect {
+        Effect::SendReceipt => mail::send_receipt(order.id)?,
+        Effect::RefreshToken => keychain::refresh()?,
+    }
+}
+```
+
+**A user action and an automation call the same core function (rule 10).**
+
+```rust
+#[tauri::command]
+fn sync_now(store: State<'_, Store>) -> Result<(), AppError> { run_sync(&store) }   // user
+
+fn on_timer(store: &Store) -> Result<(), AppError> { run_sync(store) }              // automation
+
+fn run_sync(store: &Store) -> Result<(), AppError> {
+    let items = store.read();
+    let next = items::merge(&items, &net::fetch()?)?;   // core
+    db::save(&next)?;
+    store.write(next);
+    Ok(())
+}
+```
+
+**A trait may hide a service in the periphery (rule 7).**
+
+```rust
+pub trait Keychain { fn get(&self, key: &str) -> Result<String, AppError>; }
+// the real one uses the macOS Keychain. The test one returns a fixed value.
+```
+
 ## Tests
 
 1. Test the core with data in and data out (`rust/testing.md`).

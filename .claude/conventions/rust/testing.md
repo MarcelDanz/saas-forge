@@ -11,3 +11,38 @@ Follow `tdd.md`.
 7. A test returns `Result<(), E>`. No `unwrap()` and no `expect()`. Compare floating-point values against a threshold: `(expected - actual).abs() < 1e-10`.
 8. A test has no sleep. Use channels or deterministic clocks.
 9. Never ignore a test (`#[ignore]`) to pass.
+
+Core test, with a float threshold (the full core example is in `rust/data-oriented.md`):
+
+```rust
+// Criterion: C-14 the average price of an order is the mean of its lines
+// Level: integration
+#[test]
+fn average_price() -> Result<(), PricingError> {
+    // Given
+    let prices = [100, 200, 300];
+    // When
+    let avg = average(&prices)?;
+    // Then
+    assert!((avg - 200.0).abs() < 1e-10);
+    Ok(())
+}
+```
+
+Periphery test, with a real SQLite file and a double only for the Keychain:
+
+```rust
+// Criterion: C-20 a renamed item is saved
+// Level: integration
+#[test]
+fn rename_saves() -> Result<(), AppError> {
+    // Given
+    let dir = tempfile::tempdir()?;
+    let app = test_app(dir.path(), FakeKeychain::with("token", "t"))?;   // real SQLite, fake Keychain
+    // When
+    rename_item(app.store(), 1, "New".into())?;
+    // Then
+    assert_eq!(db::load(dir.path())?[0].name, "New");
+    Ok(())
+}
+```

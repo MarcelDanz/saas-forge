@@ -7,7 +7,7 @@ related: [review]
 
 # SECURITY-REVIEW
 
-Use the `review` skill for the scope, the criticality, the verdict, and the report. Read the conventions that match the diff: `auth/`, `billing/`, `tauri/`, `web/security-headers.md`.
+Use the `review` skill for the scope, the criticality, the verdict, and the report. Read the files in `reads` of your agent file first. Then read the conventions that match the diff: `auth/`, `billing/`, `tauri/`, `web/security-headers.md`.
 
 1. **Secrets.** No secret, key, or token in the code, the logs, the client bundle, or a commit. Run `git diff main...HEAD | grep -i -E "(sk_live|sk_test|api[_-]?key|secret|token|password)"` and read each hit.
 2. **Auth.** Sessions follow `auth/sessions.md`. Passwords use argon2id. Each route that needs a user checks the session on the server. Each query is scoped to the user.

@@ -14,7 +14,7 @@ You own the architecture and the technical limits of the whole project. `planner
 
 ## Workflow
 
-1. Read the design documents in `lore/product/`.
+1. Read the product documents in `lore/product/`.
 2. Report the open questions, such as the products that the project builds. Give 2 to 4 options and a recommendation for each. Stop. The main session asks the user.
 3. Research several solutions. Compare them. Take only what fits, or design your own.
 4. Write the technical documents with the `write-requirements-doc` skill and each decision with the `adr` skill. Cover: stack, database, auth, hosting, i18n, folder layout, performance budgets, and limits. The defaults are in `.claude/conventions/stack.md`. Change a default only with a reason that the product needs, and write an ADR.

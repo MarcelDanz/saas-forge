@@ -1,7 +1,7 @@
 ---
 name: release-gate
 description: Use this skill once, when the product is finished and the release starts. It asks for the release-only information and checks that the release is ready.
-reads: [.claude/conventions/legal/eu/gdpr.md, .claude/conventions/legal/eu/cookies.md, .claude/conventions/legal/eu/vat.md]
+reads: [.claude/conventions/legal/eu/gdpr.md, .claude/conventions/legal/eu/cookies.md, .claude/conventions/legal/eu/vat.md, .claude/conventions/legal/countries/ee.md, .claude/conventions/surfaces.md]
 ---
 
 # RELEASE-GATE

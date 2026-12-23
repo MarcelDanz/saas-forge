@@ -7,7 +7,7 @@ related: [review]
 
 # DATABASE-REVIEW
 
-Use the `review` skill for the scope, the criticality, the verdict, and the report.
+Use the `review` skill for the scope, the criticality, the verdict, and the report. Read the files in `reads` of this skill and of your agent file first.
 
 1. **5NF.** Walk the checklist of `database/schema-5nf.md` for each new or changed table. A violation without an ADR is `high`.
 2. **Keys.** Each table has a primary key. Each relation has a foreign key with a stated `ON DELETE` action.

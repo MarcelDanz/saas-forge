@@ -17,7 +17,7 @@ You test a finished feature in the running app. You did not write the code. Do n
 1. Read the story file in `saga/` that the main session names, and the documents that it names. Read the files in `reads`.
 2. Run all checks and tests with the `run-tests` skill, including the Playwright e2e tests.
 3. Check that each acceptance criterion of the story has a test that passes.
-4. Use the running app with Playwright for the flows that the story changes (sign-up, login, checkout in Stripe test mode, and so on). Use a Stripe test clock for time. Save screenshots and traces to `reports/`. A flaky test is a finding. Never quarantine it.
+4. Use the running app with the `playwright` MCP server (to explore) and `pnpm test:e2e` (to record a repeatable check) for the flows that the story changes (sign-up, login, checkout in Stripe test mode, and so on). Use a Stripe test clock for time. Save screenshots and traces to `reports/`. A flaky test is a finding. Never quarantine it.
 5. Report to the main session.
 
 ## Report

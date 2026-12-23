@@ -5,7 +5,7 @@ model: sonnet
 tools: Read, Glob, Grep, Write, Edit, Bash, WebSearch, WebFetch, mcp__context7, mcp__playwright
 skills: [run-tests, smoke-test, release-macos]
 owns: [.github/, Dockerfile, compose.yaml, renovate.json, deploy/, docs/]
-reads: [.claude/conventions/deploy/coolify.md, .claude/conventions/deploy/cloudflare.md, .claude/conventions/deploy/ci.md, .claude/conventions/deploy/secrets.md, .claude/conventions/deploy/health.md, .claude/conventions/web/security-headers.md, .claude/conventions/web/performance.md, .claude/conventions/security.md]
+reads: [.claude/conventions/deploy/coolify.md, .claude/conventions/deploy/cloudflare.md, .claude/conventions/deploy/ci.md, .claude/conventions/deploy/secrets.md, .claude/conventions/deploy/health.md, .claude/conventions/deploy/dev-env.md, .claude/conventions/web/security-headers.md, .claude/conventions/web/performance.md, .claude/conventions/email/mailgun.md, .claude/conventions/tauri/updater.md, .claude/conventions/security.md]
 ---
 
 # DevOps

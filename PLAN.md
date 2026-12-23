@@ -56,7 +56,8 @@ reports/                 ignored by git
 ### 3.3 `install.sh`
 
 - Copies `.claude/`, `.mcp.json`, `CLAUDE.md`, `docs/`. Skips existing files; `--force` overwrites. Adds ignore lines. Runs `git init` if needed.
-- Checks tools and prints the install command for the system (macOS: `brew`; Debian: `apt`): `node` (18+), `pnpm`, `git`, `jq`, `rustup`, Chrome or Chromium (capture), `stripe` CLI.
+- Checks tools and prints the install command for the system (macOS: `brew`; Debian: `apt`): `node` (18+), `npx`, `pnpm`, `git`, `gh`, `jq`, `curl`, `rustup`, `cargo-audit`, `cargo-deny`, `stripe` CLI. The screenshot browser is a project step: `pnpm exec playwright install chromium`, or `CHROME_PATH`.
+- Warns when an existing `.claude/settings.json` differs from the suite file, because the hooks and permissions are then not active. Adds `.env.*`, `!.env.example`, and `.tmp/` to `.gitignore`.
 
 ### 3.4 Hosting stack (`tech-lead` may change it by ADR)
 
@@ -83,13 +84,13 @@ Cloudflare receives all web traffic. The privacy policy names Cloudflare as a pr
 | Agent | Owns | Reviewer |
 |---|---|---|
 | `product-owner` | `lore/product/` | none (user approves) |
-| `tech-lead` | `lore/tech/` (ADRs, stack, limits, layout) | none (user approves) |
-| `ux-designer` | `lore/design/` (design system, design documents) | `ux-reviewer`, `product-owner` |
+| `tech-lead` | `lore/tech/` (ADRs, stack, limits, layout), `lore/legal/`, `.claude/conventions/legal/countries/` | none (user approves) |
+| `ux-designer` | `lore/design/` (design system, design documents, intake) | `product-owner` (`ux-reviewer` judges the running app at the end of a feature) |
 | `copywriter` | `lore/copy/` | `product-owner` |
 | `planner` | `saga/` | none |
-| `svelte-dev` | `apps/web`, `packages/`, and the SvelteKit side of `apps/desktop` (auth, billing, email, i18n, Postgres schema and migrations included) | `svelte-reviewer`; plus `security-reviewer` when the task touches auth, billing, webhooks, or secrets; plus `database-reviewer` when it touches the schema |
-| `rust-dev` | `apps/desktop/src-tauri/`, `crates/` (generic Rust; Tauri rules come from `tauri/` conventions; desktop SQLite access and migrations included) | `rust-reviewer`; plus `security-reviewer` when the task touches the Keychain, login, or updater; plus `database-reviewer` when it touches the schema |
-| `devops` | CI, Coolify setup, release, signing | `security-reviewer` |
+| `svelte-dev` | `apps/web`, `packages/`, the root JS files (`package.json`, `pnpm-workspace.yaml`, `eslint.config.js`, `tsconfig.json`, `.env.example`), and the SvelteKit side of `apps/desktop` (auth, billing, email, i18n, Postgres schema and migrations included) | `svelte-reviewer`; plus `security-reviewer` when the task touches auth, billing, webhooks, or secrets; plus `database-reviewer` when it touches the schema |
+| `rust-dev` | `apps/desktop/src-tauri/`, `crates/`, the root Rust files (`Cargo.toml`, `rust-toolchain.toml`, `clippy.toml`, `deny.toml`) (generic Rust; Tauri rules come from `tauri/` conventions; desktop SQLite access and migrations included) | `rust-reviewer`; plus `security-reviewer` when the task touches the Keychain, login, or updater; plus `database-reviewer` when it touches the schema |
+| `devops` | CI, `Dockerfile`, `compose.yaml`, `renovate.json`, Coolify setup, release, signing, `docs/` | `security-reviewer` |
 | `tester` | nothing (writes `reports/`) | n/a |
 | `svelte-reviewer`, `rust-reviewer`, `security-reviewer`, `database-reviewer`, `ux-reviewer` | nothing (read only; `ux-reviewer` writes `reports/`) | n/a |
 
@@ -209,11 +210,11 @@ All in `.claude/conventions/`. Agents list their files in `reads`.
 
 | Hook | Action | Source |
 |---|---|---|
-| `web-check.sh` (PostToolUse) | Prettier, `eslint --fix`, `svelte-check --incremental` with `timeout 60`, Floor lint (`sloplint`) on design documents; file size guard (800 lines) | ECC `rules/web/hooks.md`, `post-edit-format`; `ui-craft` `sloplint.mjs` |
-| `rust-check.sh` (PostToolUse) | `cargo fmt`, `cargo clippy -D warnings`, `cargo check`; in `crates/` a grep that blocks `&mut`, lifetimes, `dyn`, `Arc`, `Rc`, `RefCell`, `Mutex`, `Option`, `#[allow]` | ECC `rules/rust/hooks.md`; new |
-| `test-gate.sh` (PreToolUse, `git commit`) | run the integration tests (not the Playwright e2e tests); check staged files for secrets, `console.log`, `TODO`; check the commit message format | game-forge `test-gate.sh`; ECC `pre-bash-commit-quality` |
+| `web-check.sh` (PostToolUse) | Prettier (not for `.claude/`, `saga/`, `lore/` documents), `eslint --fix`, `svelte-check --incremental` with a 60 second limit (apps and packages only; a timeout is a note, not an error), Floor lint (`sloplint`) on design documents; file size guard (800 lines) | ECC `rules/web/hooks.md`, `post-edit-format`; `ui-craft` `sloplint.mjs` |
+| `rust-check.sh` (PostToolUse) | `cargo fmt`, `cargo clippy --all-targets -D warnings` (it includes the check); in `crates/` a grep that blocks `&mut`, lifetimes, `dyn`, `Arc`, `Rc`, `RefCell`, `Mutex`, `Option`, `#[allow]` | ECC `rules/rust/hooks.md`; new |
+| `test-gate.sh` (PreToolUse, `git commit`) | run the integration tests (not the Playwright e2e tests); check staged files for secrets, `console.log`, `TODO`; check the commit message (type, scope, 50 characters, footer, no `Co-authored-by`); check the `Criterion:` and `Level:` headers of staged test files; skip the tests when the commit has only documents, tasks, or suite files; timeout 600 | game-forge `test-gate.sh`; ECC `pre-bash-commit-quality` |
 | `block-no-verify.sh` | block the skip-checks flag (long and short) on a commit or push; `lib-command.sh` strips quoted text and heredocs, so a word in a message never triggers a hook | ECC `block-no-verify` |
-| `config-protection.sh` | block edits to lint, format, `tsconfig`, `clippy.toml`, and CI files unless the task lists them | ECC `config-protection` |
+| `config-protection.sh` | block edits to lint, format, `tsconfig`, `clippy.toml`, and CI files unless the task lists them (the listed paths are never expanded as globs) | ECC `config-protection` |
 | `dev-server-block.sh` | block a foreground `vite dev` or `tauri dev` | ECC `pre-bash-dev-server-block` |
 
 `web-check.sh` runs `sloplint.mjs` on every design document in `lore/design/pages/`. A FAIL blocks the edit. The linter needs the stamp of the `ui-craft` scaffold, so it does not run on `.svelte` files. The built app is linted with `--url` at the end of a feature (`ux-review`) and by `ui-craft audit`.

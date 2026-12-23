@@ -7,7 +7,7 @@ related: [review]
 
 # SVELTE-REVIEW
 
-Use the `review` skill for the scope, the criticality, the verdict, and the report. These are the extra checks.
+Use the `review` skill for the scope, the criticality, the verdict, and the report. Read the files in `reads` of this skill and of your agent file first. These are the extra checks.
 
 1. **Build.** `pnpm check`, `pnpm lint`, and `pnpm build` pass.
 2. **Types.** No `any`. Inputs from outside are parsed with a Zod schema. Shared types come from `packages/shared`.

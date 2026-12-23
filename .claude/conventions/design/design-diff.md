@@ -17,7 +17,7 @@ node .claude/scripts/design-diff.mjs --design lore/design/pages/web/home.html --
 
 - **DOM:** landmarks, heading tree, tags, text, `alt`, `aria-*`, `href`, form fields. Elements match by structure, not by class name. A `data-live` region and a `data-slot` picture slot are skipped (the marker must exist). A `data-copy` region compares the text.
 - **CSS:** for each matched element, each declaration of the design after the cascade. Custom properties are resolved. Layout and pixels are not compared.
-- **Assets:** each `/assets/` file that the page uses exists at its path (`ASSETS.md`), in the requested format.
+- **Assets:** each `/assets/` file that the page uses exists at its path (`ASSETS.md`), in the requested format. A delivered file also has at least the requested size (png, webp, jpg).
 
 ## Rules
 

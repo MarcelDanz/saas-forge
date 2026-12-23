@@ -241,10 +241,11 @@ enum Subscription {
 fn tax_adds_24_percent() -> Result<(), PricingError> {
     // Given
     let order = Order { id: 1, total_cents: 10_000 };
+    let expected_total_cents = 12_400;
     // When
     let next = add_tax(&order, 2_400)?;
     // Then
-    assert_eq!(next.total_cents, 12_400);
+    assert_eq!(next.total_cents, expected_total_cents);
     assert_eq!(order.total_cents, 10_000); // the input did not change
     Ok(())
 }

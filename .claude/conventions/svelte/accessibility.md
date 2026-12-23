@@ -14,3 +14,9 @@ Target: WCAG 2.2 AA. Adapted from ECC `accessibility` (MIT).
 10. Touch targets are 24 x 24 px or larger (44 px on mobile).
 11. Set `lang` on `<html>`. Mark text in another language.
 12. Do not use colour as the only signal.
+13. Automatic check: `@axe-core/playwright` runs in the e2e tests on each page and each state with the tags `wcag2a`, `wcag2aa`, `wcag22aa`. A `serious` or `critical` violation fails the test. This check does not replace `tester`: the keyboard path and the screen reader text are checked by hand.
+
+    ```ts
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
+    expect(results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
+    ```

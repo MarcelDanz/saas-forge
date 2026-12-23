@@ -22,7 +22,7 @@ lore/design/
 
 1. One file imports only `tokens.css` and `base.css`. It has no script, no framework, and no build step.
 2. The first non-empty line of the CSS is the stamp from `theme.mjs scaffold`.
-3. All colours, fonts, and sizes use tokens. Svelte components use the same tokens (`packages/ui/tokens.css` is a copy of `tokens.css`).
+3. All colours, fonts, and sizes use tokens. Svelte components use the same tokens (`packages/ui/tokens.css` is a copy of `tokens.css`). `ux-designer` changes only `lore/design/tokens.css`. `svelte-dev` copies it to `packages/ui/tokens.css` in story `S0` and in each task that follows a design change. `design-diff` fails when a token value differs.
 4. Mark text that `copywriter` writes with `data-copy="<id>"`. Mark content from the running app (user data, prices from Stripe) with `data-live="<id>"`. A picture slot uses `data-slot="<id>"` as `ui-craft` defines it. Give each id once on a page.
 5. An app screen has one document for each state: `full`, `loading`, `empty`, `error` (see `states.md`).
 6. Images use the files of `ASSETS.md`: `<img src="/assets/<file>">`.

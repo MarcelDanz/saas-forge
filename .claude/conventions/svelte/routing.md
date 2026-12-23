@@ -1,5 +1,7 @@
 # SvelteKit routing
 
+These rules are for `apps/web`. The desktop app is a SPA with `adapter-static`, `ssr = false`, and a `fallback` page. It has no `+layout.server.ts`, no `hooks.server.ts`, and no `+server.ts`. It checks the session through the API and the entitlements (`tauri/login.md`).
+
 1. Route groups: `(marketing)` for sales pages, `(app)` for the signed-in app. Each group has its own layout.
 2. `+layout.server.ts` of `(app)` checks the session and redirects to sign-in. Do not check only in the client.
 3. Public pages are prerendered when they do not depend on a user (`export const prerender = true`).

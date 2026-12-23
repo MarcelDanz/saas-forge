@@ -168,7 +168,7 @@ const squareAreas = squares.map(areaSquare);
     '@typescript-eslint/no-non-null-assertion': 'error',
   },
 },
-{ files: ['src/lib/core/**/*.ts'], rules: { '@typescript-eslint/prefer-readonly-parameter-types': 'error' } },
+{ files: ['apps/*/src/lib/core/**/*.ts', 'packages/shared/**/*.ts'], rules: { '@typescript-eslint/prefer-readonly-parameter-types': 'error' } },
 ```
 
 - `svelte-review` reports each class, each changed argument, and each `null` or `undefined` in a core type. Each one means the code can be simpler.

@@ -19,6 +19,8 @@ Every schema is in fifth normal form (5NF). A table is in 5NF when each join dep
 - Use enum tables or `CHECK` lists for states. Not free text.
 - Money: integer of the smallest unit and a currency code. Time: `timestamptz` in UTC.
 - Names: singular `snake_case` table names, `<table>_id` foreign keys.
+- A table that copies the state of an external system (the `subscription` table that mirrors Stripe) is a cache (checklist 6). It needs an ADR. Only the webhook handler writes it.
+- An ID from an external system (`stripe_customer_id`) is its own table (`user_stripe_customer(user_id, stripe_customer_id)`), with a row only when the user has one.
 
 ## Exceptions
 

@@ -1,5 +1,7 @@
 # Data loading
 
+These rules are for `apps/web`. The desktop app is a SPA (`ssr = false`). It has no `+page.server.ts`. It loads data in `+page.ts` through the API client with the Zod schemas of `packages/shared`, and it follows rules 2 to 4 and 6.
+
 1. Load data in `+page.server.ts` or `+layout.server.ts`. Return only the fields that the page needs.
 2. Run independent requests in parallel: `Promise.all`. Never `await` them one after the other.
 3. Stream slow, non-critical data: return a promise and use `{#await}`.

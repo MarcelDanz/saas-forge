@@ -21,10 +21,11 @@ Core test, with a float threshold (the full core example is in `rust/data-orient
 fn average_price() -> Result<(), PricingError> {
     // Given
     let prices = [100, 200, 300];
+    let expected_avg = 200.0;
     // When
     let avg = average(&prices)?;
     // Then
-    assert!((avg - 200.0).abs() < 1e-10);
+    assert!((avg - expected_avg).abs() < 1e-10);
     Ok(())
 }
 ```
@@ -39,10 +40,11 @@ fn rename_saves() -> Result<(), AppError> {
     // Given
     let dir = tempfile::tempdir()?;
     let app = test_app(dir.path(), FakeKeychain::with("token", "t"))?;   // real SQLite, fake Keychain
+    let expected_name = "New";
     // When
-    rename_item(app.store(), 1, "New".into())?;
+    rename_item(app.store(), 1, expected_name.into())?;
     // Then
-    assert_eq!(db::load(dir.path())?[0].name, "New");
+    assert_eq!(db::load(dir.path())?[0].name, expected_name);
     Ok(())
 }
 ```

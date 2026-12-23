@@ -12,7 +12,8 @@ reads: [.claude/conventions/design/design-docs.md, .claude/conventions/i18n.md]
 2. **Positioning.** One sentence for the core benefit. No feature list. "[Product] helps [audience] [outcome] by [mechanism]". Name the angle: the one tension that the copy lives in. Write the tone profile. Save the three items to `lore/copy/POSITIONING.md`.
 3. **Page copy.** For each `data-copy` slot in `lore/design/pages/<surface>/<page>.slots.md`, write the text within the maximum length. Save to `lore/copy/<page>.md`, one block for each slot id. Typical order of a sales page: hero (headline of 8 to 12 words, one sentence, one action), problem (3 or 4 concrete pains), solution, features (3 to 5, one benefit each), how it works (3 steps), proof (only real), plans, closing action.
 4. **Lifecycle emails.** Welcome, trial end, payment failed, receipt, cancellation. For each: subject plus a variant, preview text, a body of 150 to 300 words, one action. Save to `lore/copy/emails/`.
-5. **Review.** Pass each text through the checklist. Fix before you report.
+5. **Glossary.** Write `lore/copy/GLOSSARY.md`: each product term, its source-language form, and its form in each language (`i18n-sync` follows it). Keep one word for one thing.
+6. **Review.** Pass each text through the checklist. Fix before you report.
 
 ## Checklist
 

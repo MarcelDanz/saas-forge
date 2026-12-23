@@ -5,7 +5,7 @@ The periphery is the code that connects the core to the world: Tauri commands an
 ## Rules
 
 1. Use Tauri as it is meant to be used: `#[tauri::command]`, `State<'_, T>`, managed state, events, plugins. The core rules do not apply to the framework and to other third-party crates.
-2. Use DoD where possible, also in the periphery. Do not make a framework fight you.
+2. Use data-oriented design (DoD) where possible, also in the periphery. Do not make a framework fight you.
 3. Allowed here, not in the core: `dyn`, `Arc`, `Mutex`, `Option`, `&mut`, and lifetime annotations that a framework needs. If you can write the code without them, do.
 4. A command or an event handler does three steps: read, call the core, write.
 5. All logic is in the core. The periphery has no `if` about the product rules. It has conversion, validation of arguments, and effects.

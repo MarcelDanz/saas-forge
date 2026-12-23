@@ -15,7 +15,7 @@ Follow `tdd.md`.
 Core test, with a float threshold (the full core example is in `rust/data-oriented.md`):
 
 ```rust
-// Criterion: C-14 the average price of an order is the mean of its lines
+// Criterion: S3-T3-AC1 the average price of an order is the mean of its lines
 // Level: integration
 #[test]
 fn average_price() -> Result<(), PricingError> {
@@ -32,7 +32,7 @@ fn average_price() -> Result<(), PricingError> {
 Periphery test, with a real SQLite file and a double only for the Keychain:
 
 ```rust
-// Criterion: C-20 a renamed item is saved
+// Criterion: S4-T1-AC1 a renamed item is saved
 // Level: integration
 #[test]
 fn rename_saves() -> Result<(), AppError> {

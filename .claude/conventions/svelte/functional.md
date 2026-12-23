@@ -71,7 +71,7 @@ const label = (p: Payment): string => {
 
 ### 5. No `null` and no `undefined` in the types of the core
 
-Data is complete. The edge (a form, a `load` function, the URL, an API response) splits or parses the data before the call. A Zod schema at the edge gives complete data. In the database, an optional attribute is its own table (`database/schema-5nf.md`).
+Data is complete. The edge (a form, a `load` function, a hook, the URL, an API response) splits or parses the data before the call. `event.locals.user` is `User | null` in the hook. A guard at the edge throws a 401 for `null`, and the core gets a `User`. A Zod schema at the edge gives complete data. In the database, an optional attribute is its own table (`database/schema-5nf.md`).
 
 ```ts
 // Wrong: the core branches on "is it there?"
@@ -89,7 +89,7 @@ return { total: total(prices) };
 
 ### 6. Shared client state is a `.svelte.ts` module that exports functions and values
 
-It does not export a class or an instance with methods.
+It does not export a class or an instance with methods. Use a module only in `apps/desktop` (a SPA). On the server, a module is shared between requests, so `apps/web` uses context (`svelte/state.md`).
 
 ```ts
 // Wrong: cart.svelte.ts
@@ -164,7 +164,7 @@ const squareAreas = squares.map(areaSquare);
     'no-restricted-syntax': ['error',
       { selector: 'ClassDeclaration', message: 'No class. Use functions and plain data.' },
       { selector: 'ClassExpression', message: 'No class. Use functions and plain data.' }],
-    'no-param-reassign': ['error', { props: true }],
+    'no-param-reassign': ['error', { props: true, ignorePropertyModificationsFor: ['event'] }], // hooks set event.locals
     '@typescript-eslint/no-non-null-assertion': 'error',
   },
 },

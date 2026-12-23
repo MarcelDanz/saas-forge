@@ -11,7 +11,7 @@ Language-agnostic. The language files `<language>/testing.md` give the tools and
 5. Mark each test with `Given`, `When`, `Then` comments. Use one When in each test.
 6. Declare all inputs and all expected values in Given. Start the name of each expected value with `expected_`.
 7. Assert only on public behavior: return values, HTTP responses, stored data, rendered output. Never assert on private fields.
-8. Use doubles only for time, random numbers, files, and network. Never use a double for a module.
+8. Use doubles only for time, random numbers, files, network, and the macOS Keychain. Never use a double for a module. The public API of a crate or a package is a valid integration level.
 9. Never delete, skip, or weaken a test to make it pass. Never ignore a flaky test. Fix it.
 10. Make each test deterministic. Use a fixed random seed and a fixed clock.
 11. Make each test independent. Each test builds its own fixture. Tests share no state.

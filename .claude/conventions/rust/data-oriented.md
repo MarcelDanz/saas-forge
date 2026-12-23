@@ -235,7 +235,7 @@ enum Subscription {
 
 ```rust
 // crates/pricing/tests/tax.rs
-// Criterion: C-12 an order with 24% tax adds 24% to the total
+// Criterion: S3-T2-AC1 an order with 24% tax adds 24% to the total
 // Level: integration
 #[test]
 fn tax_adds_24_percent() -> Result<(), PricingError> {

@@ -176,16 +176,17 @@ function checkAssets(doc, out) {
   const list = existsSync(assetsFile) ? readFileSync(assetsFile, 'utf8') : '';
   for (const src of srcs) {
     if (!src || !src.startsWith('/assets/')) continue;
-    const name = src.slice('/assets/'.length);
-    const row = list.split('\n').find((l) => l.startsWith('|') && l.includes('/' + name));
+    const name = src.slice('/assets/'.length).replace(/[?#].*$/, '');
+    const row = list.split('\n').find((l) => l.startsWith('|') && l.split('|').some((c) => c.trim().replace(/`/g, '').replace(/^\.?\//, '').endsWith('/' + name) || c.trim().replace(/`/g, '') === name));
     if (!row) { out.push(`ASSET ${src}: no row in ASSETS.md`); continue; }
     const cells = row.split('|').map((c) => c.trim().replace(/`/g, ''));
     const [path, format, size, status] = [cells[2], cells[3], cells[4], cells[5]];
     if (!path || !existsSync(resolve(repo, path))) { out.push(`ASSET ${src}: file ${path} does not exist`); continue; }
     const ext = path.split('.').pop().toLowerCase();
-    if (format && ext !== format.toLowerCase()) out.push(`ASSET ${src}: format is ${ext}, ASSETS.md asks for ${format}`);
-    if (status !== 'delivered') continue; // a stand-in holds the slot. Only the real file must have the size.
-    const want = /^(\d+)x(\d+)/.exec(size ?? '');
+    const norm = (e) => (e === 'jpeg' ? 'jpg' : e);
+    if (format && norm(ext) !== norm(format.toLowerCase())) out.push(`ASSET ${src}: format is ${ext}, ASSETS.md asks for ${format}`);
+    if ((status ?? '').toLowerCase() !== 'delivered') continue; // a stand-in holds the slot. Only the real file must have the size.
+    const want = /^(\d+)\s*[x×]\s*(\d+)/i.exec(size ?? '');
     const have = want && imageSize(readFileSync(resolve(repo, path)), ext);
     if (want && have && (have.width < +want[1] || have.height < +want[2])) {
       out.push(`ASSET ${src}: size is ${have.width}x${have.height}, ASSETS.md asks for ${want[1]}x${want[2]}`);

@@ -83,6 +83,14 @@ try {
     for (const size of sizes) {
       const [w, h, mobile] = SIZES[size] || SIZES.desktop;
       const p = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: scale, isMobile: mobile, hasTouch: mobile, colorScheme: has('dark') ? 'dark' : 'light' });
+      if (isUrl) { // A page must not reach file:// or a private network address that is not the target host.
+        const home = new URL(target).hostname;
+        await p.route('**/*', (r) => {
+          const u = new URL(r.request().url());
+          const private_ = /^(169\.254\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(u.hostname);
+          return u.protocol === 'file:' || (private_ && u.hostname !== home) ? r.abort() : r.continue();
+        });
+      }
       const to = urlFor(route);
       if (!to) { console.log(`skip ${route}: not on ${new URL(target).origin}`); await p.close(); continue; }
       const res = await p.goto(to, { waitUntil: 'networkidle', timeout: 45000 }).catch((e) => ({ err: e.message }));

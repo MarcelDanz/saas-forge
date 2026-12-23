@@ -1,6 +1,6 @@
 #!/bin/bash
 # Handle the tasks in saga/.
-# Usage: bash .claude/scripts/task.sh next
+# Usage: bash .claude/scripts/task.sh next   (prints "<ID> <file>", "done" when all tasks are done, or "blocked" when open tasks cannot start)
 #        bash .claude/scripts/task.sh status <task ID> <open|in progress|done|blocked>
 
 cd "$(dirname "$0")/../.." || exit 1
@@ -13,6 +13,7 @@ case "$1" in
     # Print the first task "in progress", else the first open task whose dependencies are done.
     awk '
       /^### S[0-9]+-T[0-9]+:/ { id = $2; sub(/:$/, "", id); order[++n] = id; file[id] = FILENAME; next }
+      { sub(/[ \t\r]+$/, "") }
       /^- Status: / { sub(/^- Status: /, ""); status[id] = $0 }
       /^- Depends on: / { sub(/^- Depends on: /, ""); deps[id] = $0 }
       END {
@@ -25,7 +26,8 @@ case "$1" in
           for (j = 1; j <= count; j++) if (d[j] ~ /^S[0-9]+-T[0-9]+$/ && status[d[j]] != "done") ready = 0
           if (ready) { print t, file[t]; exit }
         }
-        print "none"
+        for (i = 1; i <= n; i++) if (status[order[i]] != "done") { print "blocked"; exit }
+        print "done"
       }' "${files[@]}"
     ;;
   status)
@@ -39,7 +41,8 @@ case "$1" in
       /^### / { inside = ($2 == id ":") }
       inside && /^- Status: / { $0 = "- Status: " new }
       { print }' "$file" > "$file.tmp" && mv "$file.tmp" "$file"
-    git diff --quiet -- "$file" && exit 0
+    git add -- "$file"
+    git diff --cached --quiet -- "$file" && exit 0
     git commit -q -m "chore(saga): set $id to $new" \
       -m "Agent: task-script
 Agent-Model: none

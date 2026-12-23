@@ -17,7 +17,7 @@ Only the main session uses this skill. It orchestrates. It does no project work.
 bash .claude/scripts/task.sh next
 ```
 
-The output is the task ID and the story file, for example `S3-T2 saga/S3-billing-portal.md`. If the output is `none`, go to `End of the feature`.
+The output is the task ID and the story file, for example `S3-T2 saga/S3-billing-portal.md`. If the output is `done`, go to `End of the feature`. If the output is `blocked`, stop. Name the blocked tasks and ask the user.
 
 3. Switch to the branch that the story names. Create it if it does not exist.
 4. Keep the base commit. The fix loop needs it.

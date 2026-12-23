@@ -5,9 +5,9 @@
 
 set -euo pipefail
 
-target="${1:-}"
-force="${2:-}"
-[[ -n "$target" ]] || { echo "Usage: bash install.sh <project folder> [--force]" >&2; exit 1; }
+target=""; force=""
+for arg in "$@"; do if [[ "$arg" == "--force" ]]; then force="--force"; else target="$arg"; fi; done
+[[ -n "$target" ]] || { echo "Usage: bash install.sh <project folder> [--force]" >\&2; exit 1; }
 
 source_dir="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$target"
@@ -29,7 +29,8 @@ while IFS= read -r file; do copy "$file"; done < <(find .claude docs CLAUDE.md .
 
 # Add the ignore lines that are missing. The order matters: ".env.*" comes before "!.env.example".
 touch "$target/.gitignore"
-for line in "reports/" "node_modules/" ".svelte-kit/" "target/" ".env" ".env.*" "!.env.example" ".tmp/" ".DS_Store"; do
+[[ -z "$(tail -c1 "$target/.gitignore")" ]] || echo >> "$target/.gitignore"
+for line in "reports/" "node_modules/" ".svelte-kit/" "build/" "dist/" "target/" "test-results/" "playwright-report/" ".playwright-mcp/" ".env" ".env.*" "!.env.example" ".tmp/" ".DS_Store"; do
   grep -qxF "$line" "$target/.gitignore" || echo "$line" >> "$target/.gitignore"
 done
 
@@ -51,19 +52,20 @@ missing curl curl
 missing node nodejs
 missing npx npm
 missing pnpm pnpm
+missing docker docker
 missing gh gh
 missing cargo rustup
 missing stripe stripe/stripe-cli/stripe
 if command -v node > /dev/null 2>&1; then
   node_major=$(node -p 'process.versions.node.split(".")[0]')
-  [[ "$node_major" -ge 18 ]] || echo "Node $node_major is too old. The suite needs Node 18 or newer."
+  [[ "$node_major" -ge 22 ]] || echo "Node $node_major is too old. The suite needs Node 22 or newer."
 fi
 if command -v cargo > /dev/null 2>&1; then
   cargo audit --version > /dev/null 2>&1 || echo "Missing cargo tool: cargo-audit  (cargo install cargo-audit --locked)"
   cargo deny --version > /dev/null 2>&1 || echo "Missing cargo tool: cargo-deny  (cargo install cargo-deny --locked)"
 fi
 
-command -v git > /dev/null 2>&1 && { [[ -d .git ]] || git init -q -b main; }
+command -v git > /dev/null 2>&1 && { [[ -d .git ]] || { git init -q && git symbolic-ref HEAD refs/heads/main; }; }
 
 # The settings of the suite hold the hooks and the permissions. An existing file is never merged.
 if [[ -f "$source_dir/.claude/settings.json" && "$force" != "--force" ]] && ! cmp -s "$source_dir/.claude/settings.json" .claude/settings.json; then

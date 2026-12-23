@@ -87,7 +87,7 @@ try {
         const home = new URL(target).hostname;
         await p.route('**/*', (r) => {
           const u = new URL(r.request().url());
-          const private_ = /^(169\.254\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(u.hostname);
+          const private_ = /^(127\.|0\.0\.0\.0|169\.254\.|10\.|192\.168\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|172\.(1[6-9]|2\d|3[01])\.|\[?(::1?|f[cd][0-9a-f]{2}:|fe80:))/i.test(u.hostname) || /(^localhost$|\.local$|\.internal$|\.localhost$)/i.test(u.hostname);
           return u.protocol === 'file:' || (private_ && u.hostname !== home) ? r.abort() : r.continue();
         });
       }

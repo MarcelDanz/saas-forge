@@ -13,6 +13,7 @@ for arg in "$@"; do
   case "$arg" in
     --force) force="--force" ;;
     --update) update="--update" ;;
+    -*) echo "Unknown option: $arg" >&2; exit 1 ;;
     *) target="$arg" ;;
   esac
 done
@@ -23,7 +24,16 @@ source_dir="$(cd "$(dirname "$0")" && pwd)"
 [[ -z "$update" || -d "$target" ]] || { echo "The project folder does not exist." >&2; exit 1; }
 mkdir -p "$target"
 target="$(cd "$target" && pwd)"
-[[ "$target" != "$source_dir" ]] || { echo "The project folder must not be the suite folder." >&2; exit 1; }
+source_dir="$(cd "$source_dir" && pwd -P)"
+target="$(cd "$target" && pwd -P)"
+case "$target/" in "$source_dir"/*) echo "The project folder must not be the suite folder or inside it." >&2; exit 1 ;; esac
+case "$source_dir/" in "$target"/*) echo "The project folder must not contain the suite folder." >&2; exit 1 ;; esac
+
+# A new project or a project with a clean tree gets its suite files in a first commit (install only).
+fresh=""
+if [[ -z "$update" ]] && command -v git > /dev/null 2>&1; then
+  if [[ ! -d "$target/.git" ]] || [[ -z "$(git -C "$target" status --porcelain 2> /dev/null)" ]]; then fresh=yes; fi
+fi
 
 if [[ -n "$update" ]]; then
   git -C "$target" rev-parse --git-dir > /dev/null 2>&1 || { echo "The project is not a git repository. Commit the project first." >&2; exit 1; }
@@ -59,19 +69,29 @@ copy() { # copy <path relative to the repo>
 }
 
 cd "$source_dir"
-while IFS= read -r file; do copy "$file"; done < <(find .claude docs CLAUDE.md .mcp.json -type f ! -name settings.local.json | sort)
+new_list="$(find .claude -type f ! -name settings.local.json ! -path '.claude/suite-base/*' ! -path '.claude/worktrees/*' | sort)"
+while IFS= read -r file; do copy "$file"; done < <({ echo "$new_list"; find docs CLAUDE.md .mcp.json -type f | sort; })
 
-if [[ -n "$update" ]]; then # delete the files of .claude/ that the suite no longer has
-  while IFS= read -r file; do
-    [[ -e "$source_dir/$file" ]] || { rm -f "$target/$file"; echo "Deleted: $file"; }
-  done < <(cd "$target" && find .claude -type f ! -name settings.local.json ! -path '.claude/suite-base/*' | sort)
-  find "$target/.claude" -type d -empty -delete 2> /dev/null || true
+# Update: delete only the files that the last install wrote and that the suite no longer has. Other files of the project stay.
+manifest="$base_dir/MANIFEST"
+if [[ -n "$update" ]]; then
+  if [[ -f "$manifest" ]]; then
+    while IFS= read -r file; do
+      [[ -n "$file" ]] || continue
+      rm -f "$target/$file"; echo "Deleted: $file"
+    done < <(comm -23 <(sort "$manifest") <(echo "$new_list" | sort))
+    find "$target/.claude" -type d -empty -not -path '*/worktrees*' -delete 2> /dev/null || true
+  else
+    echo "No MANIFEST of the last install. Old suite files are not deleted. This update writes the MANIFEST."
+  fi
 fi
+mkdir -p "$base_dir"; echo "$new_list" > "$manifest"
 
 # Add the ignore lines that are missing. The order matters: ".env.*" comes before "!.env.example".
 touch "$target/.gitignore"
 [[ -z "$(tail -c1 "$target/.gitignore")" ]] || echo >> "$target/.gitignore"
-for line in "reports/" "node_modules/" ".svelte-kit/" "build/" "dist/" "target/" "test-results/" "playwright-report/" ".playwright-mcp/" ".env" ".env.*" "!.env.example" ".tmp/" ".DS_Store"; do
+tr -d '\r' < "$target/.gitignore" > "$target/.gitignore.tmp" && mv "$target/.gitignore.tmp" "$target/.gitignore"
+for line in ".worktrees/" ".claude/worktrees/" ".claude/settings.local.json" "reports/" "node_modules/" ".svelte-kit/" "build/" "dist/" "target/" "test-results/" "playwright-report/" ".playwright-mcp/" ".env" ".env.*" "!.env.example" ".tmp/" ".DS_Store"; do
   grep -qxF "$line" "$target/.gitignore" || echo "$line" >> "$target/.gitignore"
 done
 
@@ -80,7 +100,15 @@ cd "$target"
 # Check the tools. Print the install command for this system.
 case "$(uname -s)" in
   Darwin) hint() { echo "  brew install $1"; } ;;
-  *) hint() { echo "  sudo apt install $1"; } ;;
+  *) hint() {
+       case "$1" in
+         pnpm) echo "  npm install -g pnpm" ;;
+         docker) echo "  sudo apt install docker.io docker-compose-v2" ;;
+         nodejs) echo "  install Node 22 or newer: https://nodejs.org/en/download" ;;
+         rustup) echo "  see https://rustup.rs" ;;
+         *) echo "  sudo apt install $1" ;;
+       esac
+     } ;;
 esac
 missing() { # missing <command> <package>
   command -v "$1" > /dev/null 2>&1 && return 0
@@ -115,4 +143,12 @@ if [[ -f "$source_dir/.claude/settings.json" && "$force" != "--force" && -z "$up
 fi
 
 echo "Screenshots need a browser. After 'pnpm install' run: pnpm exec playwright install chromium (or set CHROME_PATH to a Chrome binary)."
+if [[ -n "$fresh" ]] && command -v git > /dev/null 2>&1; then
+  git add .claude docs CLAUDE.md .mcp.json .gitignore
+  git commit -q -m "chore(suite): install the Claude suite" -m "Agent: install-script
+Agent-Model: none
+Triggered-by: install" > /dev/null 2>&1 && echo "Committed the suite files (chore(suite))." || echo "Commit the suite files by hand before the first task: git add -A && git commit."
+else
+  [[ -n "$update" ]] || echo "The project has uncommitted changes. Commit the suite files before the first task."
+fi
 echo "Done. Start Claude Code in $target."

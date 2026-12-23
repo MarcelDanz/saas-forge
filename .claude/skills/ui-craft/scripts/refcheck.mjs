@@ -81,7 +81,7 @@ for (const f of MD) {
   }
 }
 
-const PROJECT_FILES = new Set(['design.md', 'DESIGN.md', 'brand-spec.md', 'AGENTS.md', 'CLAUDE.md', 'brief.md', 'README.md', 'prompts.md', 'notes.md']);
+const PROJECT_FILES = new Set(['design.md', 'DESIGN.md', 'brand-spec.md', 'AGENTS.md', 'CLAUDE.md', 'brief.md', 'README.md', 'prompts.md', 'notes.md', 'INTAKE.md', 'ASSETS.md', 'design-docs.md', 'states.md', 'design-diff.md']);
 const CODE_EXT = /\.(md|mjs)$/;
 for (const f of MD) {
   const src = read(f);
@@ -98,6 +98,8 @@ for (const f of MD) {
     if (name.includes('<') || name.includes('*')) continue;
     const b = basename(name);
     if (PROJECT_FILES.has(b) && !name.includes('references/')) continue;
+    if (name.startsWith('lore/') || name.startsWith('.claude/conventions/')) continue; // files of the project or of the suite
+    if (/^\s*-?\s*Do not use .*`/.test(src.split('\n')[lineAt(src, m.index) - 1] || '')) continue; // a file that the text forbids
     if (!CODE_EXT.test(b)) continue;
     const found = BY_BASE.has(b) || existsSync(resolve(dirname(f), name)) || existsSync(join(ROOT, name));
     if (!found) add('error', f, lineAt(src, m.index), 'mention', `names ${name}, which does not exist`);

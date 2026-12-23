@@ -172,12 +172,13 @@ function compareCss(d, r, dRules, rRules, dVars, rVars, out) {
 function checkAssets(doc, out) {
   const srcs = new Set();
   doc.querySelectorAll('img[src], source[src], video[poster]').forEach((e) => srcs.add(e.getAttribute('src') ?? e.getAttribute('poster')));
-  doc.querySelectorAll('[srcset]').forEach((e) => e.getAttribute('srcset').split(',').forEach((s) => srcs.add(s.trim().split(/\s+/)[0])));
+  doc.querySelectorAll('[srcset]').forEach((e) => e.getAttribute('srcset').split(/,\s+/).forEach((s) => srcs.add(s.trim().split(/\s+/)[0])));
   const list = existsSync(assetsFile) ? readFileSync(assetsFile, 'utf8') : '';
   for (const src of srcs) {
     if (!src || !src.startsWith('/assets/')) continue;
-    const name = src.slice('/assets/'.length).replace(/[?#].*$/, '');
-    const row = list.split('\n').find((l) => l.startsWith('|') && l.split('|').some((c) => c.trim().replace(/`/g, '').replace(/^\.?\//, '').endsWith('/' + name) || c.trim().replace(/`/g, '') === name));
+    let name = src.slice('/assets/'.length).replace(/[?#].*$/, '');
+    try { name = decodeURIComponent(name); } catch { /* keep the raw name */ }
+    const row = list.split('\n').find((l) => l.startsWith('|') && l.split('|').some((c) => { const v = c.trim().replace(/`/g, '').replace(/^\.?\//, ''); return v.endsWith('/assets/' + name) || v === 'assets/' + name || v === name; }));
     if (!row) { out.push(`ASSET ${src}: no row in ASSETS.md`); continue; }
     const cells = row.split('|').map((c) => c.trim().replace(/`/g, ''));
     const [path, format, size, status] = [cells[2], cells[3], cells[4], cells[5]];
@@ -187,7 +188,9 @@ function checkAssets(doc, out) {
     if (format && norm(ext) !== norm(format.toLowerCase())) out.push(`ASSET ${src}: format is ${ext}, ASSETS.md asks for ${format}`);
     if ((status ?? '').toLowerCase() !== 'delivered') continue; // a stand-in holds the slot. Only the real file must have the size.
     const want = /^(\d+)\s*[x×]\s*(\d+)/i.exec(size ?? '');
+    if (size && !want) { out.push(`ASSET ${src}: the size cell "${size}" is not "<width>x<height>". Write it in that form.`); continue; }
     const have = want && imageSize(readFileSync(resolve(repo, path)), ext);
+    if (want && !have && ['png', 'jpg', 'jpeg', 'webp'].includes(ext)) { out.push(`ASSET ${src}: the file is not a valid ${ext} image (the header cannot be read)`); continue; }
     if (want && have && (have.width < +want[1] || have.height < +want[2])) {
       out.push(`ASSET ${src}: size is ${have.width}x${have.height}, ASSETS.md asks for ${want[1]}x${want[2]}`);
     }
@@ -196,7 +199,7 @@ function checkAssets(doc, out) {
 
 // Read the pixel size from the file header. Returns null for a format that has no size here (svg, others).
 function imageSize(b, ext) {
-  if (ext === 'png' && b.length > 24) return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) };
+  if (ext === 'png' && b.length > 24 && b.readUInt32BE(0) === 0x89504e47) return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) };
   if (ext === 'webp' && b.length > 30 && b.toString('ascii', 0, 4) === 'RIFF') {
     const kind = b.toString('ascii', 12, 16);
     if (kind === 'VP8X') return { width: 1 + b.readUIntLE(24, 3), height: 1 + b.readUIntLE(27, 3) };

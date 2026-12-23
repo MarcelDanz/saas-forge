@@ -1,6 +1,7 @@
 ---
 name: ui-craft
-description: Use this skill for all UI design work: sales pages, app screens, and components. It builds design documents (HTML and CSS) in lore/design/ that look designed, not generated. It also audits and redesigns existing pages.
+description: "Use this skill for all UI design work: sales pages, app screens, and components. It builds design documents (HTML and CSS) in lore/design/ that look designed, not generated. It also audits and redesigns existing pages."
+version: 2.0.0
 argument-hint: "<page or screen> | redesign <path> | audit <path>"
 reads: [.claude/conventions/design/design-docs.md, .claude/conventions/design/states.md]
 ---

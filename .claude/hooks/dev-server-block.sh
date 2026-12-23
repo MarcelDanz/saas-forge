@@ -2,11 +2,12 @@
 # Hook (PreToolUse, Bash): block a server or a watcher in the foreground. It never ends and blocks the agent.
 source "$(dirname "$0")/lib-command.sh"
 require_tools
-input=$(cat)
-command=$(jq -r '.tool_input.command // empty' <<< "$input")
-background=$(jq -r '.tool_input.run_in_background // false' <<< "$input")
-[[ -n "$command" && "$background" != "true" ]] || exit 0
-parsed=$(parse_command "$command")
+read_input
+command=$(jq -r '.tool_input.command // empty' <<< "$INPUT")
+background=$(jq -r '.tool_input.run_in_background // false' <<< "$INPUT")
+[[ -n "$command" ]] || exit 0
+parsed=$(parse_command "$command") || exit 2
+[[ "$background" != "true" ]] || exit 0
 
 hit=$(jq -r '[.segments[] | select(.dev == true and .bg == false) | .argv | join(" ")] | first // empty' <<< "$parsed")
 if [[ -n "$hit" ]]; then

@@ -33,7 +33,7 @@ output=$(cargo clippy --quiet --all-targets -- -D warnings 2>&1) || { echo "rust
 case "$file" in
   */crates/*/tests/*) ;;
   */crates/*.rs)
-    hits=$(perl -ne 's/"(?:[^"\\]|\\.)*"//g; s#//.*$##; print "$.: $_" if /&mut\s|<\x27[a-z_]+|&\x27[a-z_]+\b|\bdyn\s|\bArc<|\bRc<|\bRefCell<|\bMutex<|\bOption<|#!?\[\s*(allow|expect)\b|\ballow\(/' "$file" | head -n 10)
+    hits=$(perl -0777 -pe 's#/\*(.*?)\*/#"\n" x ($1 =~ tr/\n//)#gse' "$file" | perl -ne 's/"(?:[^"\\]|\\.)*"//g; s#//.*$##; print "$.: $_" if /&mut\s|<\x27[a-z_]+|&\x27[a-z_]+\b|\bdyn\s|\bArc<|\bRc<|\bRefCell<|\bMutex<|\bOption<|#!?\[\s*(allow|expect)\b|\ballow\(|\b(Rc|Arc|RefCell|Mutex)::new/' | head -n 10)
     if [[ -n "$hits" ]]; then
       echo "rust-check: core code must follow rust/data-oriented.md (no &mut, lifetimes, dyn, Arc, Rc, RefCell, Mutex, Option, #[allow]). Use the plain form from the examples in that file:" >&2
       echo "$hits" >&2

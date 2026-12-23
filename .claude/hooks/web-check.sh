@@ -2,12 +2,15 @@
 # Hook (PostToolUse, Edit|Write): format and check the edited file.
 # Exit 2 sends the message on stderr to the agent.
 
-file=$(jq -r '.tool_input.file_path // empty')
+source "$(dirname "$0")/lib-command.sh"
+require_tools
+read_input
+file=$(jq -r '.tool_input.file_path // empty' <<< "$INPUT")
 [[ -n "$file" && -f "$file" ]] || exit 0
-root="$(cd "$(dirname "$0")/../.." && pwd -P)"
+file=$(perl -MCwd -e 'print Cwd::realpath($ARGV[0])' -- "$file")
+root="$(work_root "$file")"
 cd "$root" || exit 0
 rel="${file#"$root"/}"
-rel="${rel#./}"
 
 # Run a command with a time limit. The output goes to a file, so that a child process cannot hold the pipe.
 # Returns 124 when the limit ends the command.

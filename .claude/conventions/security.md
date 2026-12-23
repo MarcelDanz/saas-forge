@@ -20,7 +20,7 @@ Checklist for all code. Based on the OWASP Top 10 (2025): broken access control 
 
 14. Install with the lockfile: `pnpm install --frozen-lockfile`. Commit the lockfile. A lockfile change in a PR gets a review (`review` check 4).
 15. Block install scripts: set `onlyBuiltDependencies` in the pnpm settings to the packages that need a build step. A new entry needs a reason in the PR.
-16. Pin each CI action to a commit SHA. Pin each MCP server in `.mcp.json` to a version.
+16. Pin each CI action to a commit SHA. Pin each MCP server in `.mcp.json` to a version. `npx -y` runs the code of the package at once, so a pin matters. `pnpm audit` is the gate for dependencies. `npmscan` is advice only: it does not replace the audit.
 17. Never run `curl | sh` or an unpinned `npx` in CI or in a task.
 18. Renovate updates the dependencies (`deploy/ci.md`). Each update passes the CI and `npmscan`.
 19. A server fetch of a URL from a user (webhook target, image, import) uses an allowlist of hosts. Block private, loopback, and link-local addresses. Do not follow a redirect to another host.

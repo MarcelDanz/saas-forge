@@ -5,7 +5,7 @@
 | Area | Default |
 |---|---|
 | Web | SvelteKit with Svelte 5 and TypeScript, `adapter-node` |
-| Desktop | Tauri 2 (macOS), SvelteKit in SPA mode for the UI, Rust for the shell |
+| Desktop | Tauri 2 (macOS), SvelteKit in SPA mode for the UI, Rust for the core (`crates/`) and the periphery (`src-tauri/`) |
 | Monorepo | pnpm workspace: `apps/web`, `apps/desktop`, `packages/ui`, `packages/shared`, `crates/` |
 | Database | Postgres for the web, SQLite for the desktop. Relational. Fifth normal form. |
 | Auth | Lucia-style sessions: email and password, OAuth (Google, Facebook, GitHub, others) with `arctic`, `@oslojs/*` for the crypto |
@@ -31,3 +31,19 @@ saga/  reports/
 ```
 
 The desktop app talks to the web backend over HTTPS. The Zod schemas in `packages/shared` are the contract.
+
+Logic folders ("core folders" in `svelte/functional.md`): `apps/*/src/lib/core/` and `packages/shared/`.
+
+## ADR checklist for the first story
+
+The table above has no choice for these items. `tech-lead` writes one ADR for each before story `S0` is planned. Each ADR names the library or the tool, and why.
+
+| Item | Needed by |
+|---|---|
+| Postgres client and query layer | `database/queries.md` |
+| Migration runner | `database/migrations.md`, `deploy/coolify.md` rule 12 |
+| Job runner or scheduler (webhook retry, email queue, session cleanup, backups) | `billing/webhooks.md`, `email/mailgun.md`, `auth/sessions.md` |
+| i18n library and the key format | `i18n.md`, `svelte/functional.md` |
+| Logger (server: JSON lines, no secrets) | `typescript/style.md` rule 8 |
+| Desktop crash reporting (with consent) | `surfaces.md` |
+| Where `latest.json` and the update files live | `tauri/updater.md`, `release-macos` |

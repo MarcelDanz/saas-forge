@@ -1,7 +1,7 @@
 ---
 name: plan-story
 description: Use this skill when you plan a user story. It gives the file format, the ID format, and the rules for the architecture notes, the tasks, and the acceptance criteria in saga/.
-reads: [.claude/conventions/tdd.md]
+reads: [.claude/conventions/tdd.md, .claude/conventions/surfaces.md, .claude/conventions/deploy/dev-env.md]
 ---
 
 # PLAN-STORY
@@ -58,7 +58,7 @@ Branch: feat/<short-name>
 | `rust-dev` (Keychain, login, updater) | `rust-reviewer`, then `security-reviewer` |
 | `rust-dev` (database schema) | `rust-reviewer`, then `database-reviewer` |
 | `devops` | `security-reviewer` |
-| `ux-designer` | `ux-reviewer`, then `product-owner` |
+| `ux-designer` | `product-owner` (the `design-diff` and `sloplint` gates check the documents. `ux-reviewer` judges only the running app, at the end.) |
 | `copywriter`, `product-owner`, `tech-lead` | `product-owner` (the user approves the documents of `tech-lead` and `product-owner`) |
 
 A UI task also passes the `design-diff` gate (see `.claude/conventions/design/design-diff.md`). The owner runs it and reports the result.
@@ -69,3 +69,5 @@ A UI task also passes the `design-diff` gate (see `.claude/conventions/design/de
 6. Write criteria for behavior that a user can see. Do not write criteria for the code structure.
 7. Put the shape of each signal, resource field, and interface in the architecture notes. Do this before you write tasks.
 8. Do not edit a task with the status `done`. Make a new task.
+9. The first story of a project is `S0-scaffold`. It has these tasks, each in `Files`: the pnpm workspace and the root `package.json` with the scripts of `deploy/dev-env.md` (`svelte-dev`); the root `Cargo.toml`, `rust-toolchain.toml`, `clippy.toml`, and `deny.toml` (`rust-dev`, only when the product has a macOS app); `eslint.config.js`, `tsconfig.json`, and `.env.example` (`svelte-dev`); `compose.yaml`, the `Dockerfile`, the CI workflow, and `renovate.json` (`devops`); the migration runner, the seed script, the logger, and the i18n setup, as the ADRs say (`svelte-dev`). Its criteria use the level `integration`: for example, "when `pnpm db:up` and `pnpm db:migrate` run on an empty folder, then the integration tests start". No other story starts before `S0` is done.
+10. Plan each standard surface in `.claude/conventions/surfaces.md` that the product builds. A story or a task names the surface, or the intake removed it. Do not leave export, delete, the legal pages, 404, and 500 to the end.

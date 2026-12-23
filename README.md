@@ -31,7 +31,7 @@ Install the Stripe CLI from the Stripe documentation. The macOS app builds only 
 
 ## Use
 
-Start Claude Code in the project folder. The main session only orchestrates. It starts the agents of `.claude/agents/`. The steps:
+Start Claude Code in the project folder. The main session only orchestrates. It starts the agents of `.claude/agents/`. The `kickoff` skill runs the steps below in order. The first story is `S0-scaffold`: it creates the workspace, the dev database, the seed data, and the CI. The steps:
 
 1. `product-owner` writes the product brief in `lore/product/`.
 2. The intake: the main session asks you the questions of `lore/design/INTAKE.md` once (`design-intake` skill).

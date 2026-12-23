@@ -4,8 +4,7 @@ Status: implemented on branch `feat/saas-suite`. This file describes the design.
 
 ## 1. State of the repo
 
-- Present: `CLAUDE.md`, `.claude/rules/` (3 files), `.claude/scripts/task.sh`, `.claude/skills/next-task`, `.claude/skills/plan-story`, `.claude/agents/planner.md`, `.claude/agents/tech-lead.md`, `.claude/conventions/tdd-conventions.md`, `install.sh`, `.gitignore`, `LICENSE` (MIT).
-- To do on these files: rework `install.sh` (3.3), split `tdd-conventions.md` (6), update the pair table in `plan-story` (4), write `.claude/settings.json` (8).
+- The suite is built on branch `feat/saas-suite`. The sections below describe the design of what exists.
 
 ## 2. Rules of the suite
 
@@ -71,7 +70,7 @@ The app runs on a Coolify VPS. Cloudflare (free plan) sits in front as DNS, CDN,
 | DDoS, WAF, bot and rate limits | Cloudflare; the VPS firewall accepts ports 80 and 443 only from Cloudflare IP ranges |
 | CAPTCHA | Cloudflare Turnstile |
 | Object storage | Garage (S3-compatible, on the VPS) |
-| Database and backups | Postgres as a Coolify service; scheduled backups to Garage; restore test before release |
+| Database and backups | Postgres as a Coolify service; a daily encrypted dump (`age`) to a remote S3 bucket at another provider; restore test before release |
 | Edge compute | not used: SvelteKit server routes |
 | Web analytics | Umami |
 | Error tracking | GlitchTip (Sentry-compatible) |
@@ -167,6 +166,7 @@ All in `.claude/conventions/`. Agents list their files in `reads`.
 
 | Folder and files | Content | Source |
 |---|---|---|
+| `stack.md`, `surfaces.md` | stack defaults, folder layout, the ADR checklist for the first story; the standard surfaces of each product and the GDPR delete rule | new |
 | `tdd.md` | language-agnostic: criterion to test, Given/When/Then, `expected_` names, determinism, doubles only for time, random, files, network, regression test first for a bug | copied `tdd-conventions.md` (de-gamed); ECC `orch-fix-defect` |
 | `typescript/` `style.md`, `types.md`, `errors.md`, `validation.md`, `security.md`, `testing.md` | no `any`, `unknown` and narrowing, string unions, Zod schemas as types, no `console.log`, secrets from env, Vitest integration and Playwright rules | ECC `rules/typescript/*` |
 | `svelte/` `components.md`, `state.md`, `functional.md`, `forms.md`, `routing.md`, `data-loading.md`, `accessibility.md` | Svelte 5 runes, functional code (no `class`, no changed arguments, no `null` in core types, plain `.ts` logic, discriminated unions, `$state.raw`), state kinds kept apart, URL as state, SvelteKit form actions, parallel loading, a11y checklist | ECC `rules/web/patterns.md`, `coding-style.md`; ECC `accessibility`; `ui-craft` `interaction-and-states.md`; new (Svelte 5) |
@@ -179,7 +179,7 @@ All in `.claude/conventions/`. Agents list their files in `reads`.
 | `auth/` `sessions.md`, `passwords.md`, `oauth.md`, `csrf.md`, `desktop.md` | Lucia-style sessions (hashed session token in the database, expiry, rotation), argon2id passwords, email verification and reset (Mailgun), OAuth with Google, Facebook, GitHub and others, account linking only by verified email, own CSRF protection, desktop token exchange and revoke | new; Lucia guide and `arctic` and `@oslojs/*` docs (verify with Context7) |
 | `billing/` `stripe.md`, `webhooks.md`, `entitlements.md`, `tax.md` | Checkout and Customer Portal, webhook signature and idempotency, one `entitlementsFor(subscription)` function in `packages/shared` used by server checks and sent to the desktop app, Stripe Tax, test mode and test clocks | ECC `customer-billing-ops`, `finance-billing-ops`; new |
 | `email/mailgun.md` | templates, EU region check, SPF, DKIM, DMARC, bounce handling | new |
-| `deploy/` `coolify.md`, `cloudflare.md`, `ci.md`, `secrets.md`, `health.md` | Dockerfile and `adapter-node`, Coolify services (app, Postgres, backups), the hosting stack (3.4), env secrets, health checks, rollback | ECC `deployment-patterns`; new |
+| `deploy/` `coolify.md`, `cloudflare.md`, `ci.md`, `secrets.md`, `health.md`, `dev-env.md` | Dockerfile and `adapter-node`, Coolify services (app, Postgres, backups), the hosting stack (3.4), env secrets, health checks, rollback | ECC `deployment-patterns`; new |
 | `legal/eu/` `gdpr.md`, `cookies.md`, `vat.md`; `legal/countries/<cc>.md` | EU rules for a SaaS (GDPR, cookie consent, VAT for digital services) and one file for each country (company, imprint, consumer rules, cookie law, retention, VAT rate and threshold). The release gate reads only the file of the company country (`ee` exists) | new (research task) |
 | `security.md` | OWASP Top 10 (2025) checklist, secrets, dependency audit, supply chain | ECC `security-reviewer`, `security-review` |
 
@@ -187,6 +187,7 @@ All in `.claude/conventions/`. Agents list their files in `reads`.
 
 | Skill | Purpose | Source |
 |---|---|---|
+| `kickoff` | the steps from an empty folder to the first planned story, with the approval stops | new |
 | `next-task`, `plan-story` | orchestration (copied). `plan-story` adds: scope, surface, states, `Source:` design document, second reviewer | game-forge |
 | `ui-craft` | build and audit design documents; one skill for all UI work | design source `SKILL.md` and `references/*` (all, read in full), adapted: ask-once replaced by the intake files; theme chosen at intake; output to `lore/design/` |
 | `design-intake` | question list and answer file for the intake | `ui-craft` `flow.md` (ask once); new |
@@ -211,7 +212,7 @@ All in `.claude/conventions/`. Agents list their files in `reads`.
 | `web-check.sh` (PostToolUse) | Prettier, `eslint --fix`, `svelte-check --incremental` with `timeout 60`, Floor lint (`sloplint`) on design documents; file size guard (800 lines) | ECC `rules/web/hooks.md`, `post-edit-format`; `ui-craft` `sloplint.mjs` |
 | `rust-check.sh` (PostToolUse) | `cargo fmt`, `cargo clippy -D warnings`, `cargo check`; in `crates/` a grep that blocks `&mut`, lifetimes, `dyn`, `Arc`, `Rc`, `RefCell`, `Mutex`, `Option`, `#[allow]` | ECC `rules/rust/hooks.md`; new |
 | `test-gate.sh` (PreToolUse, `git commit`) | run the integration tests (not the Playwright e2e tests); check staged files for secrets, `console.log`, `TODO`; check the commit message format | game-forge `test-gate.sh`; ECC `pre-bash-commit-quality` |
-| `block-no-verify.sh` | block `git commit --no-verify` | ECC `block-no-verify` |
+| `block-no-verify.sh` | block the skip-checks flag (long and short) on a commit or push; `lib-command.sh` strips quoted text and heredocs, so a word in a message never triggers a hook | ECC `block-no-verify` |
 | `config-protection.sh` | block edits to lint, format, `tsconfig`, `clippy.toml`, and CI files unless the task lists them | ECC `config-protection` |
 | `dev-server-block.sh` | block a foreground `vite dev` or `tauri dev` | ECC `pre-bash-dev-server-block` |
 
@@ -235,7 +236,7 @@ All in `.claude/conventions/`. Agents list their files in `reads`.
 |---|---|
 | `scripts/sloplint.mjs`, `sloplint-render.mjs`, `refcheck.mjs` | `.claude/skills/ui-craft/scripts/` |
 | `scripts/theme.mjs`, `capture.mjs`, `picture.mjs` | `.claude/skills/ui-craft/scripts/` |
-| `scripts/photos.json` (755 Wikimedia links; credit each photo used) | `.claude/skills/ui-craft/references/` |
+| `scripts/photos.json` (755 Wikimedia links; credit each photo used) | `.claude/skills/ui-craft/scripts/` |
 | `references/themes/` (50 themes, pictures, `index.json`) | `.claude/skills/ui-craft/references/themes/` |
 | `references/*.md` (all 25 files: gates, craft, layout, anatomy, imagery, responsive, dark-mode, data-viz, microinteractions, patterns, texture, scroll-choreography, fonts, export-formats, brand-truth, redesign, design-md, comp, direction, flow, interaction-and-states, macrostructures, review-hero, review-finish) and `genres/`, `macrostructures/` | `.claude/skills/ui-craft/references/` (read in full by `ux-designer`) |
 | `SKILL.md` | `.claude/skills/ui-craft/SKILL.md` (adapted) |

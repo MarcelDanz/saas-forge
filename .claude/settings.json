@@ -4,6 +4,7 @@
       "WebFetch",
       "WebSearch",
       "Bash(git *)",
+      "Bash(gh *)",
       "Bash(pnpm *)",
       "Bash(npm *)",
       "Bash(npx *)",
@@ -14,8 +15,6 @@
       "Bash(stripe listen*)"
     ],
     "ask": [
-      "Bash(git push*)",
-      "Bash(gh *)"
     ],
     "blockReadsOutsideWorkingDirectories": true,
     "blockWritesOutsideWorkingDirectories": true,
@@ -38,15 +37,8 @@
       "Read(~/.docker/config.json)",
       "Read(~/.kube/**)",
       "Read(~/Library/Keychains/**)",
-      "Edit(./.claude/settings.local.json)",
-      "Edit(./.claude/settings.json)",
-      "Bash(git push --force*)",
-      "Bash(git push -f*)",
-      "Bash(git push * --force*)",
       "Bash(gh api -X DELETE*)",
-      "Bash(stripe * --live*)",
-      "Bash(*| sh*)",
-      "Bash(*| bash*)"
+      "Bash(stripe * --live*)"
     ]
   },
   "sandbox": {

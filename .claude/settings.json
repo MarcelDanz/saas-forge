@@ -5,6 +5,8 @@
       "WebSearch",
       "Bash(git *)",
       "Bash(pnpm *)",
+      "Bash(npm *)",
+      "Bash(npx *)",
       "Bash(cargo *)",
       "Bash(docker compose *)",
       "Bash(node *)",
@@ -13,8 +15,8 @@
     ],
     "ask": [
       "Bash(git push*)",
-      "Bash(gh pr create*)",
-      "Bash(gh pr merge*)"
+      "Bash(gh *)",
+      "Bash(gh *)"
     ],
     "blockReadsOutsideWorkingDirectories": true,
     "blockWritesOutsideWorkingDirectories": true,
